@@ -63,7 +63,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .nav .wrap{height:100%;display:flex;align-items:center;gap:18px}
 .brand{display:flex;align-items:center;gap:10px;flex:none}
 .brand img{height:46px;width:auto}
-.brand b{font:600 26px/0.8 var(--d);letter-spacing:.02em;color:var(--neon);display:block}
+.brand b{font:400 28px/0.8 "komu-new-c",var(--d);letter-spacing:.02em;color:var(--neon);display:block}
 .brand b span{color:var(--derby)}
 .brand small{display:block;font:500 12px var(--c);color:var(--dim);letter-spacing:.08em;margin-top:3px}
 .menu{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
