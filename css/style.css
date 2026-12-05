@@ -254,8 +254,10 @@ h3{font-size:28px}
 .ccard .mini{display:flex;gap:18px;margin-top:8px;font:600 14px var(--c);color:var(--dim);letter-spacing:.04em}
 .ccard .mini b{display:block;font:600 26px/1 var(--d);color:var(--ink)}
 
-.chero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);padding:clamp(36px,6vw,80px) 0}
-.chero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(420px 360px at clamp(120px,16vw,260px) 50%,color-mix(in srgb,var(--c2) 55%,transparent),transparent 70%),linear-gradient(115deg,var(--c1) 0%,color-mix(in srgb,var(--c1) 60%,#0D090D) 55%,#0D090D 100%)}
+.chero{position:relative;isolation:isolate;overflow:hidden;border-bottom:1px solid var(--line);padding:clamp(36px,6vw,80px) 0}
+.chero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(420px 360px at clamp(120px,16vw,260px) 50%,color-mix(in srgb,var(--c2) 55%,transparent),transparent 70%),linear-gradient(115deg,var(--c1) 0%,color-mix(in srgb,var(--c1) 60%,#0D090D) 55%,#0D090D 100%);animation:cthrob calc(1s / .15) ease-in-out infinite}
+/* club colour throb: 0.15 pulses per second, dipping the colour by only 4% */
+@keyframes cthrob{50%{opacity:.96}}
 .chero::after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 26px,transparent 26px 80px),linear-gradient(0deg,#0D090D,transparent 40%)}
 .chero .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
 .chero .big{width:clamp(130px,20vw,240px);height:clamp(130px,20vw,240px);animation:float 6s ease-in-out infinite}
