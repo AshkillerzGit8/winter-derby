@@ -1,0 +1,436 @@
+/* Winter Derby · site engine
+   Reads data/league.js + data/matches.js, works out standings and stats, renders every view.
+   You should not need to edit this file to update results. */
+{
+const L = window.WD_LEAGUE;
+const M = (window.WD_MATCHES || []).slice().sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = { get(k) { try { return sessionStorage.getItem(k) } catch { return null } }, set(k, v) { try { sessionStorage.setItem(k, v) } catch {} } };
+
+const CLUB = Object.fromEntries(L.clubs.map(c => [c.id, c]));
+const PLAYER = Object.fromEntries(L.players.map(p => [p.id, p]));
+const squad = id => L.players.filter(p => p.club === id);
+const isFin = m => m.status === 'finished' && m.score;
+const isLive = m => m.status === 'live';
+const TZ = 'Asia/Kolkata';
+const fTime = iso => new Date(iso).toLocaleTimeString('en-IN', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true }).replace(' ', ' ').toUpperCase();
+const fDay = iso => new Date(iso).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' });
+const crest = (id, cls = 'crest', size) => `<img class="${cls}" src="${esc(CLUB[id]?.crest)}" alt="${esc(CLUB[id]?.name)}"${size ? ` width="${size}" height="${size}"` : ''} loading="lazy">`;
+const pname = id => esc(PLAYER[id]?.name || id || '');
+const mdInfo = n => L.season.matchdays.find(d => d.id === n) || { label: 'Matchday ' + n, day: '' };
+
+/* ============ computations ============ */
+function standings(maxMd = 99) {
+  const rows = Object.fromEntries(L.clubs.map(c => [c.id, { id: c.id, P: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0, form: [] }]));
+  const pts = L.season.points;
+  const played = M.filter(m => isFin(m) && m.md <= maxMd);
+  for (const m of played) {
+    const h = rows[m.home], a = rows[m.away], hs = +m.score.home, as = +m.score.away;
+    if (!h || !a) continue;
+    h.P++; a.P++; h.GF += hs; h.GA += as; a.GF += as; a.GA += hs;
+    if (hs > as) { h.W++; a.L++; h.Pts += pts.win; a.Pts += pts.loss; h.form.push('W'); a.form.push('L'); }
+    else if (hs < as) { a.W++; h.L++; a.Pts += pts.win; h.Pts += pts.loss; a.form.push('W'); h.form.push('L'); }
+    else { h.D++; a.D++; h.Pts += pts.draw; a.Pts += pts.draw; h.form.push('D'); a.form.push('D'); }
+  }
+  const h2h = (x, y) => {
+    let px = 0, py = 0;
+    for (const m of played) {
+      if (!((m.home === x && m.away === y) || (m.home === y && m.away === x))) continue;
+      const sx = m.home === x ? m.score.home : m.score.away, sy = m.home === x ? m.score.away : m.score.home;
+      if (sx > sy) px += 3; else if (sx < sy) py += 3; else { px++; py++; }
+    }
+    return py - px;
+  };
+  return Object.values(rows).map(r => (r.GD = r.GF - r.GA, r))
+    .sort((a, b) => b.Pts - a.Pts || b.GD - a.GD || b.GF - a.GF || h2h(a.id, b.id) || CLUB[a.id].name.localeCompare(CLUB[b.id].name))
+    .map((r, i) => (r.pos = i + 1, r));
+}
+
+function playerStats() {
+  const S = Object.fromEntries(L.players.map(p => [p.id, { id: p.id, apps: 0, goals: 0, assists: 0, cs: 0, motm: 0, y: 0, r: 0, og: 0, log: [] }]));
+  for (const m of M.filter(isFin)) {
+    for (const side of ['home', 'away']) {
+      const cid = m[side], opp = side === 'home' ? 'away' : 'home';
+      const lineup = m.lineups?.[side] || squad(cid).map(p => p.id);
+      const gk = m.gk?.[side] || squad(cid).find(p => p.pos === 'G')?.id;
+      for (const pid of lineup) {
+        const s = S[pid]; if (!s) continue;
+        s.apps++;
+        const g = (m.goals || []).filter(x => x.player === pid && !x.og).length;
+        const a = (m.goals || []).filter(x => x.assist === pid).length;
+        const cs = pid === gk && +m.score[opp] === 0;
+        if (cs) s.cs++;
+        s.log.push({ m, side, g, a, cs, motm: m.motm === pid });
+      }
+    }
+    for (const g of m.goals || []) {
+      if (g.og) { if (S[g.player]) S[g.player].og++; continue; }
+      if (S[g.player]) S[g.player].goals++;
+      if (g.assist && S[g.assist]) S[g.assist].assists++;
+    }
+    for (const c of m.cards || []) if (S[c.player]) S[c.player][c.type === 'R' ? 'r' : 'y']++;
+    if (m.motm && S[m.motm]) S[m.motm].motm++;
+  }
+  return S;
+}
+
+function clubStats() {
+  const T = Object.fromEntries(standings().map(r => [r.id, r]));
+  return L.clubs.map(c => {
+    const r = T[c.id], ms = M.filter(m => isFin(m) && (m.home === c.id || m.away === c.id));
+    let cs = 0, fts = 0, big = null, y = 0, red = 0;
+    for (const m of ms) {
+      const side = m.home === c.id ? 'home' : 'away', opp = side === 'home' ? 'away' : 'home';
+      const f = +m.score[side], a = +m.score[opp];
+      if (a === 0) cs++; if (f === 0) fts++;
+      if (f > a && (!big || f - a > big.mg || (f - a === big.mg && f > big.f))) big = { mg: f - a, f, a, vs: m[opp] };
+      for (const k of m.cards || []) if (PLAYER[k.player]?.club === c.id) k.type === 'R' ? red++ : y++;
+    }
+    return { id: c.id, ...r, cs, fts, big, y, red, avg: r.P ? r.GF / r.P : 0 };
+  });
+}
+
+const PS = playerStats(), CS = clubStats(), TABLE = standings();
+const lastFinished = [...M].reverse().find(isFin);
+const nextMatch = M.find(m => isLive(m)) || M.find(m => !isFin(m));
+
+/* ============ shared renderers ============ */
+function matchCard(m, extraCls = '') {
+  const fin = isFin(m), live = isLive(m) && m.score;
+  const hs = m.score?.home, as = m.score?.away;
+  const res = side => !fin ? '' : (hs === as ? '' : ((side === 'home') === (hs > as) ? ' win' : ' lose'));
+  const tag = fin ? '<span class="tag ft">FT</span>' : isLive(m) ? '<span class="tag live"><i class="dot live"></i> LIVE</span>' : m.provisional ? '<span class="tag tbc">Order TBC</span>' : '';
+  const row = side => `<div class="row${res(side)}">${crest(m[side])}<span class="n">${esc(CLUB[m[side]]?.name)}</span><span class="s">${fin || live ? esc(m.score[side]) : ''}</span></div>`;
+  const scorers = side => (m.goals || []).filter(g => g.team === side).map(g => `${pname(g.player)}${g.og ? ' (OG)' : ''}${g.min ? ` ${esc(g.min)}′` : ''}`).join('<br>');
+  const sc = (m.goals || []).length ? `<div class="scorers"><div>${scorers('home')}</div><div>${scorers('away')}</div></div>` : '';
+  return `<article class="match glass sweep ${extraCls}" data-m="${esc(m.id)}" tabindex="0" role="button" aria-label="${esc(CLUB[m.home]?.name)} v ${esc(CLUB[m.away]?.name)}">
+    <div class="top"><span>MD${esc(m.md)} · ${esc(fDay(m.kickoff))}</span><span class="rt">${tag}${!fin && !isLive(m) ? `<span class="ko">${esc(fTime(m.kickoff))}</span>` : ''}</span></div>
+    ${row('home')}${row('away')}${sc}</article>`;
+}
+
+function tableHTML(rows, compact) {
+  const nextOpp = id => { const n = M.find(m => !isFin(m) && (m.home === id || m.away === id)); return n ? crest(n.home === id ? n.away : n.home, 'crest', 26) : '–'; };
+  const form = f => { const l = f.slice(-5); return `<span class="form">${l.map(x => `<i class="${x}">${x}</i>`).join('')}${'<i class="x"></i>'.repeat(5 - l.length)}</span>`; };
+  const gd = n => `<td class="gd ${n > 0 ? 'p' : n < 0 ? 'n' : ''}">${n > 0 ? '+' + n : n}</td>`;
+  const anyPlayed = rows.some(r => r.P);
+  return `<table class="tbl"><thead><tr><th class="pos">#</th><th class="l">Club</th><th>P</th>${compact ? '' : '<th class="hide-s">W</th><th class="hide-s">D</th><th class="hide-s">L</th><th class="hide-s">GF</th><th class="hide-s">GA</th>'}<th>GD</th><th>Pts</th><th class="${compact ? 'hide-s' : ''}">Form</th>${compact ? '' : '<th class="hide-s">Next</th>'}</tr></thead><tbody>
+  ${rows.map(r => `<tr class="${anyPlayed && r.pos === 1 ? 'lead' : ''}"><td class="pos">${r.pos}</td><td class="l"><a class="club" href="#club-${esc(r.id)}">${crest(r.id)}<span>${esc(CLUB[r.id].name)}</span></a></td><td>${r.P}</td>
+  ${compact ? '' : `<td class="hide-s">${r.W}</td><td class="hide-s">${r.D}</td><td class="hide-s">${r.L}</td><td class="hide-s">${r.GF}</td><td class="hide-s">${r.GA}</td>`}${gd(r.GD)}<td class="pts">${r.Pts}</td><td class="${compact ? 'hide-s' : ''}">${form(r.form)}</td>${compact ? '' : `<td class="hide-s">${nextOpp(r.id)}</td>`}</tr>`).join('')}</tbody></table>`;
+}
+
+function rank(list, key) {
+  const sorted = list.slice().sort((a, b) => key(b) - key(a) || a.name.localeCompare(b.name));
+  let prev = null, rk = 0;
+  return sorted.map((x, i) => { const v = key(x); if (v !== prev) { rk = i + 1; prev = v; } return { ...x, v, rk }; });
+}
+
+function board(title, unit, items, opts = {}) {
+  const top = items.filter(x => x.v > 0);
+  if (!top.length) return `<div class="glass board rv"><h3>${esc(title)}<small>${esc(unit)}</small></h3><div class="empty">${esc(opts.empty || 'No numbers yet. The first ball is kicked on Thursday 10 December.')}</div></div>`;
+  const max = top[0].v, fmt = opts.fmt || (v => v);
+  const lead = top[0];
+  const rows = top.slice(1, opts.n || 6);
+  return `<div class="glass board sweep rv"><h3>${esc(title)}<small>${esc(unit)}</small></h3>
+    <div class="leader">${crest(lead.club)}<div class="who"><b>${esc(lead.name)}</b><span>${esc(lead.sub)}</span></div><div class="v">${esc(fmt(lead.v))}</div></div>
+    ${rows.map(x => `<div class="lrow"><span class="r">${x.rk}</span>${crest(x.club)}<span>${esc(x.name)}</span><span class="v">${esc(fmt(x.v))}</span><div class="bar"><i data-w="${(x.v / max * 100).toFixed(1)}"></i></div></div>`).join('')}</div>`;
+}
+
+const playerItems = () => L.players.map(p => ({ ...p, ...PS[p.id], club: p.club, name: p.name, sub: CLUB[p.club].name }));
+const clubItems = () => CS.map(c => ({ ...c, club: c.id, name: CLUB[c.id].name, sub: `${c.P} played` }));
+
+function clubCard(c, i = 0) {
+  const r = TABLE.find(t => t.id === c.id);
+  return `<a class="glass ccard sweep rv" href="#club-${esc(c.id)}" style="--cc:${esc(c.colors.primary)};transition-delay:${i * 80}ms"><span class="halo"></span>${crest(c.id, 'crest', 150)}<h3>${esc(c.name)}</h3><p>Captain ${pname(c.captain)}</p>
+    <div class="mini"><div><b>${r.pos}</b>POS</div><div><b>${r.P}</b>PLD</div><div><b>${r.Pts}</b>PTS</div></div></a>`;
+}
+
+function playerCard(p) {
+  const s = PS[p.id], c = CLUB[p.club], el = L.elements[p.element] || L.elements.snow;
+  return `<article class="glass pcard sweep rv" data-p="${esc(p.id)}" tabindex="0" role="button" style="--pc:${esc(c.colors.primary)}"><span class="bgc"></span><img class="crestbg" src="${esc(c.crest)}" alt="" loading="lazy">
+    <div class="hd"><div class="pos">${esc(p.pos === 'A' ? 'ATT' : p.pos === 'M' ? 'MID' : p.pos === 'D' ? 'DEF' : 'GK')}<small>${esc(L.positions[p.pos])}</small></div><span class="el" style="background:${esc(el.color)}" title="${esc(el.label)}"><svg><use href="#el-${esc(p.element)}"/></svg></span></div>
+    <div class="nm">${esc(p.name)}${c.captain === p.id ? '<span class="cap">C</span>' : ''}</div>
+    <div class="cl">${crest(p.club)}${esc(c.name)}</div>
+    <div class="st"><div><b>${s.apps}</b><span>APP</span></div><div><b>${s.goals}</b><span>GLS</span></div><div><b>${p.pos === 'G' ? s.cs : s.assists}</b><span>${p.pos === 'G' ? 'CS' : 'AST'}</span></div><div><b>${s.motm}</b><span>MOTM</span></div></div></article>`;
+}
+
+/* ============ views ============ */
+function renderHome() {
+  // next match + countdown
+  const nx = $('#next');
+  if (nextMatch) {
+    nx.innerHTML = `<div class="wrap"><div class="lbl">${isLive(nextMatch) ? '<i class="dot live"></i> LIVE NOW' : 'NEXT MATCH'}<b>${esc(mdInfo(nextMatch.md).label)} · ${esc(fDay(nextMatch.kickoff))}</b></div>
+      <div class="vs"><span class="t">${crest(nextMatch.home)}${esc(CLUB[nextMatch.home].name)}</span><i>${isLive(nextMatch) && nextMatch.score ? esc(nextMatch.score.home + ' – ' + nextMatch.score.away) : esc(fTime(nextMatch.kickoff)) + ' IST'}</i><span class="t">${esc(CLUB[nextMatch.away].name)}${crest(nextMatch.away)}</span></div>
+      <div class="clock" id="clock" aria-live="off"></div></div>`;
+    const tick = () => {
+      const ms = new Date(nextMatch.kickoff) - Date.now(), el = $('#clock'); if (!el) return;
+      if (ms <= 0 || isLive(nextMatch)) { el.innerHTML = `<div style="min-width:auto;padding:10px 16px"><b style="font-size:24px">${isLive(nextMatch) ? 'ON NOW' : 'KICK-OFF'}</b></div>`; return; }
+      const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, mi = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
+      el.innerHTML = [[d, 'DAYS'], [h, 'HRS'], [mi, 'MIN'], [s, 'SEC']].map(([v, l]) => `<div><b>${String(v).padStart(2, '0')}</b><small>${l}</small></div>`).join('');
+    };
+    tick(); clearInterval(window.__wdTick); window.__wdTick = setInterval(tick, 1000);
+  } else {
+    const champ = TABLE[0];
+    nx.innerHTML = `<div class="wrap"><div class="lbl">SEASON 1 CHAMPIONS<b>${esc(CLUB[champ.id].name)}</b></div><div class="vs"><span class="t">${crest(champ.id)}${champ.Pts} points · ${champ.W} wins · ${champ.GD > 0 ? '+' : ''}${champ.GD} GD</span></div><div></div></div>`;
+  }
+  const md = nextMatch ? nextMatch.md : (lastFinished?.md || 1);
+  $('#stripLabel').textContent = `${mdInfo(md).label} · ${mdInfo(md).day}`;
+  $('#homeStrip').innerHTML = M.filter(m => m.md === md).map(m => matchCard(m)).join('');
+  $('#homeTable').innerHTML = tableHTML(TABLE, true);
+  $('#homeScorers').outerHTML = `<div id="homeScorers">${board('Goals', 'GLS', rank(playerItems(), x => x.goals), { n: 5 })}</div>`;
+  $('#homeClubs').innerHTML = L.clubs.map(clubCard).join('');
+}
+
+let mdSel = 'all', clubSel = 'all';
+function renderMatches() {
+  $('#mdTabs').innerHTML = [['all', 'All'], ...L.season.matchdays.map(d => [String(d.id), 'MD' + d.id])].map(([v, t]) => `<button data-md="${v}" class="${mdSel === v ? 'on' : ''}">${t}</button>`).join('');
+  $('#clubTabs').innerHTML = `<button data-club="all" class="${clubSel === 'all' ? 'on' : ''}">All clubs</button>` + L.clubs.map(c => `<button data-club="${esc(c.id)}" class="${clubSel === c.id ? 'on' : ''}" title="${esc(c.name)}">${crest(c.id)}<span class="sr">${esc(c.name)}</span></button>`).join('');
+  const list = M.filter(m => (mdSel === 'all' || String(m.md) === mdSel) && (clubSel === 'all' || m.home === clubSel || m.away === clubSel));
+  const groups = L.season.matchdays.map(d => ({ d, ms: list.filter(m => m.md === d.id) })).filter(g => g.ms.length);
+  $('#matchList').innerHTML = groups.length ? groups.map(g => `<div class="mdgroup"><h3>${esc(g.d.label)} <small>${esc(g.d.day)}${g.ms.some(m => m.provisional) ? ' · fixture order to be confirmed' : ''}</small></h3><div class="mgrid">${g.ms.map(m => matchCard(m, 'rv')).join('')}</div></div>`).join('') : '<div class="empty">No matches for this filter.</div>';
+}
+
+let snap = 'live';
+function renderStandings() {
+  const mds = L.season.matchdays.filter(d => M.some(m => m.md === d.id && isFin(m)));
+  $('#snapTabs').innerHTML = `<button data-snap="live" class="${snap === 'live' ? 'on' : ''}">Live table</button>` + L.season.matchdays.map(d => `<button data-snap="${d.id}" class="${snap === String(d.id) ? 'on' : ''}" ${mds.includes(d) ? '' : 'disabled style="opacity:.4;cursor:not-allowed"'}>After MD${d.id}</button>`).join('');
+  const rows = snap === 'live' ? TABLE : standings(+snap);
+  const done = M.filter(isFin).length;
+  $('#snapNote').textContent = snap === 'live' ? `${done} of ${M.length} matches played` : `Table after ${mdInfo(+snap).label}`;
+  $('#fullTable').innerHTML = tableHTML(rows, false);
+  $('#legend').innerHTML = `<span><span class="form"><i class="W">W</i></span> Win</span><span><span class="form"><i class="D">D</i></span> Draw</span><span><span class="form"><i class="L">L</i></span> Loss</span><span>Tie-breakers: ${esc(L.season.tiebreakers.join(' → '))}</span>`;
+  drawPosChart(mds);
+}
+
+function drawPosChart(mds) {
+  const fig = $('#posChart');
+  const draw = () => {
+    const W = fig.clientWidth, H = fig.clientHeight || 300; if (!W) return;
+    const pad = { l: 40, r: W < 520 ? 50 : 150, t: 24, b: 36 }, n = L.season.matchdays.length;
+    const x = i => pad.l + i * (W - pad.l - pad.r) / n, y = p => pad.t + (p - 1) * (H - pad.t - pad.b) / 3;
+    let g = `<g font-family="Barlow Condensed" font-size="14" fill="#6E7A72">`;
+    for (let p = 1; p <= 4; p++) g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(p)}" y2="${y(p)}" stroke="rgba(242,242,242,.07)"/><text x="${pad.l - 14}" y="${y(p) + 5}" text-anchor="end">${p}</text>`;
+    g += `<text x="${x(0)}" y="${H - 10}" text-anchor="middle">Start</text>`;
+    L.season.matchdays.forEach((d, i) => g += `<text x="${x(i + 1)}" y="${H - 10}" text-anchor="middle">MD${d.id}</text>`);
+    g += '</g>';
+    if (!mds.length) {
+      g += `<text x="${(pad.l + W - pad.r) / 2}" y="${H / 2}" text-anchor="middle" font-family="Teko" font-size="26" fill="#A4B5AA">The race starts on 10 December</text>`;
+    } else {
+      const series = L.clubs.map(c => ({ c, pts: [{ i: 0, p: L.clubs.indexOf(c) + 1 }, ...mds.map(d => ({ i: L.season.matchdays.indexOf(d) + 1, p: standings(d.id).find(r => r.id === c.id).pos }))] }));
+      const start = standings(0); series.forEach(s => s.pts[0].p = start.find(r => r.id === s.c.id).pos);
+      for (const s of series) {
+        const col = s.c.colors.primary === '#020F59' ? s.c.colors.secondary : s.c.colors.primary;
+        const d = s.pts.map((q, k) => `${k ? 'L' : 'M'}${x(q.i).toFixed(1)},${y(q.p).toFixed(1)}`).join('');
+        g += `<path d="${d}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" opacity=".9"/>`;
+        s.pts.forEach(q => g += `<circle cx="${x(q.i)}" cy="${y(q.p)}" r="5" fill="#0D090D" stroke="${col}" stroke-width="2.5"/>`);
+        const last = s.pts[s.pts.length - 1];
+        g += `<image href="${esc(s.c.crest)}" x="${x(last.i) + 10}" y="${y(last.p) - 14}" width="28" height="28"/>`;
+        if (W >= 520) g += `<text x="${x(last.i) + 44}" y="${y(last.p) + 6}" font-family="Teko" font-size="20" fill="#F2F2F2">${esc(s.c.name)}</text>`;
+      }
+    }
+    fig.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="League position after each matchday">${g}</svg>`;
+  };
+  fig.__draw = draw; draw();
+  if (!fig.__ro) { fig.__ro = new ResizeObserver(() => fig.__draw()); fig.__ro.observe(fig); }
+}
+
+function renderClubs() { $('#clubGrid').innerHTML = L.clubs.map(clubCard).join(''); }
+
+function renderClub(id) {
+  const c = CLUB[id]; if (!c) { location.hash = 'clubs'; return; }
+  const r = TABLE.find(t => t.id === id), s = CS.find(x => x.id === id);
+  const ms = M.filter(m => m.home === id || m.away === id);
+  const sq = squad(id).sort((a, b) => 'GDMA'.indexOf(a.pos) - 'GDMA'.indexOf(b.pos));
+  const big = s.big ? `${s.big.f}–${s.big.a} v ${CLUB[s.big.vs].short}` : '–';
+  $('#v-club').innerHTML = `
+  <div class="chero" style="--c1:${esc(c.colors.deep)};--c2:${esc(c.colors.primary)}"><div class="wrap">
+    ${crest(id, 'crest big', 240)}
+    <div><a class="back" href="#clubs">← All clubs</a><p class="kicker" style="color:var(--ink)">${r.pos}${['st', 'nd', 'rd', 'th'][Math.min(r.pos - 1, 3)]} in the table · ${r.Pts} pts</p>
+      <h1 class="split" data-split>${esc(c.name.toUpperCase())}</h1>
+      <div class="facts"><div><span>Captain</span>${pname(c.captain)}</div><div><span>Colours</span><i class="swatch" style="background:${esc(c.colors.primary)}"></i><i class="swatch" style="background:${esc(c.colors.secondary)}"></i></div><div><span>Crest</span>${esc(c.crestStyle)}</div><div><span>Lettering</span>${esc(c.lettering)}</div></div>
+    </div></div></div>
+  <div class="band"><div class="wrap cols">
+    <div>
+      <div class="glass panel rv" style="margin-bottom:20px"><h3>About the club</h3><p class="lead" style="margin:0">${esc(c.about)}</p><p class="lead" style="margin-top:10px"><b style="color:var(--ink)">Emblem:</b> ${esc(c.emblem)}.</p></div>
+      <div class="glass panel rv"><h3>Squad</h3><div class="scroll"><table class="tbl"><thead><tr><th class="l">Player</th><th class="l">Pos</th><th>App</th><th>G</th><th>A</th><th class="hide-s">CS</th><th class="hide-s">MOTM</th></tr></thead><tbody>
+      ${sq.map(p => { const st = PS[p.id], el = L.elements[p.element]; return `<tr data-p="${esc(p.id)}" style="cursor:pointer"><td class="l"><span class="club" style="font-size:20px"><span class="el" style="background:${esc(el.color)}" title="${esc(el.label)}"><svg><use href="#el-${esc(p.element)}"/></svg></span>${esc(p.name)}${c.captain === p.id ? ' <span class="tag" style="font-size:11px">C</span>' : ''}</span></td><td class="l" style="color:var(--mute)">${esc(L.positions[p.pos])}</td><td>${st.apps}</td><td>${st.goals}</td><td>${st.assists}</td><td class="hide-s">${st.cs}</td><td class="hide-s">${st.motm}</td></tr>`; }).join('')}
+      </tbody></table></div></div>
+    </div>
+    <div class="glass panel rv"><h3>Club stats</h3><div class="tiles">
+      ${[['Points', r.Pts, 1], ['Played', r.P], ['Won', r.W], ['Drawn', r.D], ['Lost', r.L], ['Scored', r.GF, 1], ['Conceded', r.GA], ['Goal diff', (r.GD > 0 ? '+' : '') + r.GD], ['Clean sheets', s.cs], ['Avg goals', s.avg.toFixed(1)], ['Failed to score', s.fts], ['Cards', s.y + s.red]].map(([l, v, hi]) => `<div class="tile${hi ? ' hi' : ''}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}
+      </div><p class="lead" style="font-size:15px;margin-top:14px">Biggest win: ${esc(big)}</p></div>
+  </div></div>
+  <div class="band" style="padding-top:0"><div class="wrap"><div class="sec-head"><div><p class="kicker"><i class="dot"></i>${esc(c.name)}</p><h2>Fixtures &amp; results</h2></div></div><div class="mgrid">${ms.map(m => matchCard(m, 'rv')).join('')}</div></div></div>`;
+}
+
+let pClub = 'all', pPos = 'all', pQ = '';
+function renderPlayers() {
+  $('#pClubTabs').innerHTML = `<button data-pc="all" class="${pClub === 'all' ? 'on' : ''}">All</button>` + L.clubs.map(c => `<button data-pc="${esc(c.id)}" class="${pClub === c.id ? 'on' : ''}" title="${esc(c.name)}">${crest(c.id)}<span class="sr">${esc(c.name)}</span></button>`).join('');
+  $('#pPosTabs').innerHTML = [['all', 'All'], ['G', 'GK'], ['D', 'DEF'], ['M', 'MID'], ['A', 'ATT']].map(([v, t]) => `<button data-pp="${v}" class="${pPos === v ? 'on' : ''}">${t}</button>`).join('');
+  const list = L.players.filter(p => (pClub === 'all' || p.club === pClub) && (pPos === 'all' || p.pos === pPos) && p.name.toLowerCase().includes(pQ));
+  $('#playerGrid').innerHTML = list.length ? list.map(playerCard).join('') : '<div class="empty">No players match that search.</div>';
+}
+
+let statTab = 'players';
+function renderStats() {
+  $('#statTabs').innerHTML = [['players', 'Player stats'], ['clubs', 'Club stats']].map(([v, t]) => `<button data-st="${v}" class="${statTab === v ? 'on' : ''}">${t}</button>`).join('');
+  const P = playerItems(), C = clubItems();
+  const html = statTab === 'players' ? [
+    board('Goals', 'GLS', rank(P, x => x.goals)),
+    board('Assists', 'AST', rank(P, x => x.assists)),
+    board('Goal contributions', 'G + A', rank(P, x => x.goals + x.assists)),
+    board('Clean sheets', 'CS', rank(P.filter(p => p.pos === 'G' || p.cs), x => x.cs)),
+    board('Man of the match', 'MOTM', rank(P, x => x.motm)),
+    board('Yellow cards', 'YC', rank(P, x => x.y), { empty: 'No cards shown yet.' }),
+    board('Red cards', 'RC', rank(P, x => x.r), { empty: 'No red cards. Long may it last.' })
+  ] : [
+    board('Points', 'PTS', rank(C, x => x.Pts)),
+    board('Goals scored', 'GF', rank(C, x => x.GF)),
+    board('Meanest defence', 'GA fewest', rank(C.filter(c => c.P), x => 100 - x.GA), { fmt: v => 100 - v, empty: 'Appears once clubs have played.' }),
+    board('Goal difference', 'GD', rank(C, x => x.GD), { fmt: v => (v > 0 ? '+' : '') + v }),
+    board('Wins', 'W', rank(C, x => x.W)),
+    board('Clean sheets', 'CS', rank(C, x => x.cs)),
+    board('Goals per match', 'AVG', rank(C, x => Math.round(x.avg * 10)), { fmt: v => (v / 10).toFixed(1) }),
+    board('Discipline', 'cards', rank(C, x => x.y + x.red * 2), { empty: 'No cards shown yet.' })
+  ];
+  $('#statBoards').innerHTML = html.join('');
+}
+
+/* ============ modals ============ */
+const modal = $('#modal'), mBody = $('#mBody');
+let lastFocus = null;
+function openModal(html) { lastFocus = document.activeElement; mBody.innerHTML = html; modal.classList.add('open'); $('#mClose').focus(); observe(); }
+function closeModal() { modal.classList.remove('open'); lastFocus?.focus?.(); }
+$('#mClose').addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+function matchModal(id) {
+  const m = M.find(x => x.id === id); if (!m) return;
+  const fin = isFin(m) || (isLive(m) && m.score);
+  const ev = [...(m.goals || []).map(g => ({ ...g, k: 'g' })), ...(m.cards || []).map(c => ({ ...c, k: 'c', team: PLAYER[c.player]?.club === m.home ? 'home' : 'away' }))].sort((a, b) => (a.min || 99) - (b.min || 99));
+  const line = e => e.k === 'g' ? `⚽ ${pname(e.player)}${e.og ? ' (OG)' : ''}${e.assist ? `<small>Assist: ${pname(e.assist)}</small>` : ''}` : `<span class="card-${e.type === 'R' ? 'r' : 'y'}"></span>${pname(e.player)}`;
+  openModal(`<p class="kicker"><i class="dot"></i>${esc(mdInfo(m.md).label)} · ${esc(fDay(m.kickoff))} · ${esc(fTime(m.kickoff))} IST</p>
+    <div class="score-hd"><a href="#club-${esc(m.home)}">${crest(m.home)}<b>${esc(CLUB[m.home].name)}</b></a><div class="sc ${fin ? '' : 'pre'}">${fin ? `${esc(m.score.home)}–${esc(m.score.away)}` : 'VS'}</div><a href="#club-${esc(m.away)}">${crest(m.away)}<b>${esc(CLUB[m.away].name)}</b></a></div>
+    ${ev.length ? `<ul class="events">${ev.map(e => `<li><div class="h">${e.team === 'home' ? line(e) : ''}</div><div class="m">${e.min ? esc(e.min) + '′' : '·'}</div><div>${e.team === 'away' ? line(e) : ''}</div></li>`).join('')}</ul>` : `<p class="lead">${fin ? 'No goal details were entered for this match.' : m.provisional ? 'Fixture order to be confirmed. Kick-off slot shown is provisional.' : 'Kick-off ' + esc(fTime(m.kickoff)) + ' IST.'}</p>`}
+    ${m.motm ? `<p class="kicker" style="margin-top:18px;color:var(--gold)">★ Man of the match: ${pname(m.motm)}</p>` : ''}`);
+}
+
+function playerModal(id) {
+  const p = PLAYER[id]; if (!p) return;
+  const s = PS[id], c = CLUB[p.club], el = L.elements[p.element];
+  openModal(`<div style="display:flex;gap:18px;align-items:center;margin-bottom:18px">${crest(p.club, 'crest', 84)}<div><p class="kicker" style="margin:0">${esc(L.positions[p.pos])} · <span style="color:${esc(el.color === '#8A8F96' ? '#C9CDD2' : el.color)}">${esc(el.label)}</span></p><h2 style="font-size:52px">${esc(p.name)}${c.captain === id ? ' <span class="tag" style="font-size:14px;vertical-align:middle">CAPTAIN</span>' : ''}</h2><a class="more" href="#club-${esc(p.club)}">${esc(c.name)}</a></div></div>
+    <div class="tiles">${[['Apps', s.apps], ['Goals', s.goals, 1], ['Assists', s.assists, 1], ['G + A', s.goals + s.assists], ['Clean sheets', s.cs], ['MOTM', s.motm], ['Yellow', s.y], ['Red', s.r]].map(([l, v, hi]) => `<div class="tile${hi ? ' hi' : ''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+    <h3 style="margin:22px 0 8px">Match log</h3>
+    ${s.log.length ? `<div class="scroll"><table class="tbl"><thead><tr><th class="l">Match</th><th>Res</th><th>G</th><th>A</th></tr></thead><tbody>${s.log.map(l => { const opp = l.side === 'home' ? l.m.away : l.m.home, f = l.m.score[l.side], a = l.m.score[l.side === 'home' ? 'away' : 'home']; return `<tr><td class="l"><span class="club" style="font-size:18px">${crest(opp)}v ${esc(CLUB[opp].short)} <small style="color:var(--dim);font:500 13px var(--c)">MD${l.m.md}</small></span></td><td>${f}–${a}</td><td>${l.g}</td><td>${l.a}${l.motm ? ' ★' : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty">No matches played yet.</div>'}`);
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-m],[data-p],[data-md],[data-club],[data-snap],[data-pc],[data-pp],[data-st]');
+  if (!t || t.disabled) return;
+  const d = t.dataset;
+  if (d.m) matchModal(d.m);
+  else if (d.p) { if (modal.classList.contains('open')) closeModal(); playerModal(d.p); }
+  else if (d.md) { mdSel = d.md; renderMatches(); observe(); }
+  else if (d.club) { clubSel = d.club; renderMatches(); observe(); }
+  else if (d.snap) { snap = d.snap; renderStandings(); observe(); }
+  else if (d.pc) { pClub = d.pc; renderPlayers(); observe(); }
+  else if (d.pp) { pPos = d.pp; renderPlayers(); observe(); }
+  else if (d.st) { statTab = d.st; renderStats(); observe(); }
+});
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button][data-m],[role=button][data-p]')) { e.preventDefault(); e.target.click(); } });
+$('#pSearch').addEventListener('input', e => { pQ = e.target.value.trim().toLowerCase(); renderPlayers(); observe(); });
+
+/* ============ motion helpers ============ */
+function splitText(root = document) {
+  for (const el of $$('[data-split]', root)) {
+    if (el.dataset.done) continue; el.dataset.done = 1;
+    let i = 0;
+    el.innerHTML = el.textContent.split(' ').map(w => `<span class="wd">${[...w].map(ch => `<span class="ch" style="--i:${i++}">${esc(ch)}</span>`).join('')}</span>`).join(' ');
+  }
+}
+function replaySplits(view) { for (const el of $$('.split', view)) { el.classList.remove('split'); void el.offsetWidth; el.classList.add('split'); } }
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
+  if (!en.isIntersecting) return;
+  en.target.classList.add('in'); io.unobserve(en.target);
+  $$('.bar i', en.target).forEach(b => b.style.width = b.dataset.w + '%');
+}), { threshold: .12, rootMargin: '0px 0px -40px 0px' }) : null;
+function observe() {
+  for (const el of $$('.rv:not(.in)')) io ? io.observe(el) : el.classList.add('in');
+  if (!io || RM) $$('.bar i').forEach(b => b.style.width = b.dataset.w + '%');
+}
+
+/* ============ router ============ */
+const VIEWS = { home: renderHome, matches: renderMatches, standings: renderStandings, clubs: renderClubs, players: renderPlayers, stats: renderStats };
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1)) || 'home';
+  let v = h, arg;
+  if (h.startsWith('club-')) { v = 'club'; arg = h.slice(5); }
+  else if (!VIEWS[h]) v = 'home';
+  if (modal.classList.contains('open')) closeModal();
+  $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  $$('.menu a').forEach(a => a.classList.toggle('on', a.dataset.v === v || (v === 'club' && a.dataset.v === 'clubs')));
+  v === 'club' ? renderClub(arg) : VIEWS[v]();
+  const view = $('#v-' + v);
+  splitText(view); replaySplits(view); observe();
+  document.title = v === 'home' ? 'Winter Derby' : `${v === 'club' ? CLUB[arg]?.name || 'Club' : v[0].toUpperCase() + v.slice(1)} · Winter Derby`;
+  $('#menu').classList.remove('open'); $('#burger').setAttribute('aria-expanded', 'false');
+  scrollTo({ top: 0, behavior: 'instant' });
+}
+addEventListener('hashchange', route);
+$('#burger').addEventListener('click', () => { const o = $('#menu').classList.toggle('open'); $('#burger').setAttribute('aria-expanded', o); });
+
+/* footer */
+$('#footCrests').innerHTML = L.clubs.map(c => `<a href="#club-${esc(c.id)}" title="${esc(c.name)}">${crest(c.id)}</a>`).join('');
+if (window.WD_UPDATED) $('#updated').textContent = 'Results updated ' + new Date(window.WD_UPDATED).toLocaleString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' IST.';
+
+/* ============ hero video + intro ============ */
+const hv = $('#heroVid'), hVid = hv.querySelector('video');
+const HOLD = 5.0; // seconds: the frame where the full logo glows
+const holdHero = () => { const go = () => { hVid.currentTime = HOLD; }; hVid.readyState >= 1 ? go() : hVid.addEventListener('loadedmetadata', go, { once: true }); };
+function playHero() { if (RM) return holdHero(); hVid.currentTime = 0; hVid.play().catch(holdHero); }
+hVid.addEventListener('timeupdate', () => { if (hVid.currentTime >= HOLD) { hVid.pause(); } });
+hv.addEventListener('click', playHero);
+
+const intro = $('#intro'), iVid = $('#introVid');
+function endIntro() {
+  if (intro.hidden) return;
+  store.set('wdIntro', '1'); intro.classList.add('out');
+  setTimeout(() => { intro.hidden = true; }, 900);
+  replaySplits($('#v-home')); holdHero();
+}
+const wantIntro = !RM && !store.get('wdIntro') && (!location.hash || location.hash === '#home');
+route();
+if (wantIntro) {
+  intro.hidden = false; document.body.style.overflow = 'hidden';
+  const done = () => { document.body.style.overflow = ''; endIntro(); };
+  iVid.addEventListener('ended', done);
+  iVid.addEventListener('timeupdate', () => { if (iVid.currentTime > 6.6) done(); });
+  $('#skip').addEventListener('click', done);
+  iVid.play().catch(done);
+  setTimeout(done, 11000);
+} else { playHero(); }
+
+/* ============ snow ============ */
+(() => {
+  const cv = $('#snow'); if (RM || !cv.getContext) { cv.remove(); return; }
+  const cx = cv.getContext('2d'); let W, H, F = [];
+  const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; const n = Math.min(90, Math.round(W * H / 22000)); F = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .4, s: Math.random() * .5 + .2, w: Math.random() * 6.28, g: Math.random() < .12 })); };
+  size(); addEventListener('resize', size);
+  const loop = () => {
+    if (!document.hidden) {
+      cx.clearRect(0, 0, W, H);
+      for (const f of F) {
+        f.y += f.s; f.w += .01; f.x += Math.sin(f.w) * .3;
+        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+        cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.28);
+        cx.fillStyle = f.g ? 'rgba(80,242,121,.8)' : 'rgba(242,242,242,.55)'; cx.fill();
+      }
+    }
+    requestAnimationFrame(loop);
+  };
+  loop();
+})();
+}

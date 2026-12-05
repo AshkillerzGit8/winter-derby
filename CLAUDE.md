@@ -1,0 +1,95 @@
+# Winter Derby website: instructions for Claude Code
+
+This folder is the Winter Derby Season 1 website (A.F.A, a free, friendly 4-club league).
+It is a static site hosted on **GitHub Pages**. Pushing to `main` puts changes live in about a minute.
+There is no build step and no package.json. Do not add frameworks, bundlers or dependencies.
+
+## File map
+| File | What it is | Edit? |
+|---|---|---|
+| `data/matches.js` | All 18 fixtures and results | **Yes: after every session** |
+| `data/league.js` | Clubs, crests, colours, captains, players, positions | Only for squad or club changes |
+| `index.html`, `css/style.css`, `js/app.js` | Site UI. Standings and all stats are worked out from the data files | Only when Ash asks for design or feature changes |
+| `admin.html` | Browser admin that Ash can also use to publish results | Rarely |
+| `tools/check.js` | Data validator | Run it, don't change it |
+| `assets/` | Crests (SVG), logo, intro video, fonts, backgrounds | Add files only when asked |
+
+## Updating results (the main job)
+
+When Ash gives match results in any form ("FRU 2-1 NPF, Shubh scored 2, Harsh assisted one, Chaitanya for NPF, MOTM Shubh"):
+
+1. `git pull` first, because Ash may also have published from `admin.html`.
+2. Find the match in `data/matches.js` by matchday and the two clubs. Use the match id table below.
+   If the clubs are listed the other way round from the file, keep the file's home/away and map the score to the right sides.
+3. Set `"status": "finished"` (or `"live"` if he says it's still going), set `"score"`, and fill `goals`, `cards` and `motm`.
+4. Set `window.WD_UPDATED` to the current time as an ISO string, e.g. `"2026-12-10T17:05:00.000Z"`.
+5. Run `node tools/check.js`. It must print `✓ Data OK`. Fix any problem it lists.
+6. Commit and push: `git add -A && git commit -m "Results: MD1 FRU 2-1 NPF" && git push`.
+7. Reply with a short summary of what changed (scores, scorers) and the live URL. Mention anything you guessed.
+
+Keep each match on **one line** of JSON, as the file does now. Don't reformat the file. Keep the header comment.
+
+### Match object
+```json
+{"id":"md1-1","md":1,"kickoff":"2026-12-10T21:00:00+05:30","home":"frost-united","away":"north-pole-fc",
+ "status":"finished","score":{"home":2,"away":1},
+ "goals":[{"team":"home","player":"shubh","assist":"harsh","min":3,"og":false},
+          {"team":"away","player":"chaitanya","assist":null,"min":null,"og":false}],
+ "cards":[{"player":"dhruv","type":"Y","min":8}],
+ "motm":"shubh"}
+```
+Rules:
+- `team` is the side the goal **counts for** ("home"/"away"). For an own goal: `"og": true`, `team` is the side that benefits, and `player` is the defender from the **other** club.
+- If goals are listed, the score must equal the count of goals per side. If Ash gives only a score with no scorers, set `score` and leave `goals: []`.
+- `min` is optional (`null` if unknown). `assist` is `null` if none.
+- `cards`: `type` is `"Y"` or `"R"`. `motm`: one player id or `null`.
+- Optional `"gk": {"home":"<id>","away":"<id>"}` when someone other than the squad goalkeeper played in goal (clean sheets go to the keeper).
+- Optional `"lineups": {"home":[ids],"away":[ids]}` when Ash says who actually played. Without it, every squad player gets an appearance.
+- `"provisional": true` means the fixture order isn't confirmed. Remove it once Ash confirms the order or the match is played.
+
+### Club ids
+| id | Club | Short |
+|---|---|---|
+| `merry-mavricks` | Merry Mavricks | MMV |
+| `grinchester-city` | Grinchester City | GRC |
+| `frost-united` | Frost United | FRU |
+| `north-pole-fc` | North Pole FC | NPF |
+
+### Player ids (pos: G goalkeeper · D defender · M midfielder · A attacker; (C) = captain)
+- **Merry Mavricks:** `vedant` A · `aaditya` M · `rohan` A · `bhailu` D (C) · `horace` G
+- **Grinchester City:** `kartikey` D · `pratyakssh` A · `abhishek` M · `ashish` M (C) · `jay` G
+- **Frost United:** `shubh` A · `dipanshu` G (C) · `anuraag` A · `harsh` M · `dhruv` M
+- **North Pole FC:** `chaitanya` A · `neel` M (C) · `shourya` A · `sharvil` M · `laksh` D
+
+Spelling variants Ash may use: Pratyaksh → `pratyakssh`, Horase → `horace`, Anurag → `anuraag`, Shravil → `sharvil`, Aditya → `aaditya`.
+If a name doesn't match anyone, **ask**. Don't guess between two players.
+
+### Match ids (kick-offs IST; MD2 and MD3 order is provisional)
+| MD1 · Thu 10 Dec | MD2 · Tue 15 Dec | MD3 · Wed 23 Dec |
+|---|---|---|
+| `md1-1` 9:00 FRU v NPF | `md2-1` 9:00 NPF v FRU | `md3-1` 9:00 FRU v NPF |
+| `md1-2` 9:15 NPF v MMV | `md2-2` 9:15 MMV v NPF | `md3-2` 9:15 NPF v MMV |
+| `md1-3` 9:30 GRC v FRU | `md2-3` 9:30 FRU v GRC | `md3-3` 9:30 GRC v FRU |
+| `md1-4` 9:45 FRU v MMV | `md2-4` 9:45 MMV v FRU | `md3-4` 9:45 FRU v MMV |
+| `md1-5` 10:00 GRC v NPF | `md2-5` 10:00 NPF v GRC | `md3-5` 10:00 GRC v NPF |
+| `md1-6` 10:15 MMV v GRC | `md2-6` 10:15 GRC v MMV | `md3-6` 10:15 MMV v GRC |
+
+If `data/matches.js` differs from this table (Ash may have re-ordered fixtures), **the file wins**.
+When Ash gives the real MD2/MD3 schedule, update `home`, `away` and `kickoff` and remove `provisional`. Keep the ids.
+
+## Squad changes
+Add or edit players in `data/league.js` → `players`:
+`{ "id": "leon", "name": "Leon", "club": "merry-mavricks", "pos": "A", "element": "snow" }`
+Elements: earth, water, fire, air, snow. Ids are lowercase, with no spaces, and never change once used in a match.
+Captains are set per club (`captain: "<player id>"`).
+
+## Design rules (if asked to change the look)
+- Dark Winter Derby palette: `#0D090D` ground, `#50F279` neon green, `#38A654` / `#2C733D` greens, `#F2F2F2` text, grey `#8C8C8F` for "DERBY", gold `#F2C84B` for captain and MOTM.
+- Fonts are self-hosted in `assets/fonts`: Teko (display), Barlow Condensed (labels), Barlow (text).
+- Routing is hash-based (`#matches`, `#club-frost-united` …) so it works on GitHub Pages and from a double-clicked file.
+- Escape any data before it goes into HTML (`esc()` in app.js).
+
+## Checks before every push
+1. `node tools/check.js` passes.
+2. For UI changes, open `index.html` in a browser and check there are no console errors.
+3. Never commit tokens, `.env` files or anything from outside this folder.

@@ -1,0 +1,37 @@
+/* =====================================================================
+   WINTER DERBY · Season 1 · matches and results
+   This is the file you update after every session.
+   Easiest way: open admin.html, enter results, then Publish / Download.
+
+   Each match:
+     status   "scheduled" | "live" | "finished"
+     score    null, or { "home": 2, "away": 1 }
+     goals    [{ "team": "home"|"away", "player": "<player id>", "assist": "<player id>"|null, "min": 7, "og": false }]
+              team = the side the goal counts for. For an own goal set og:true and
+              player = the defender who put it in his own net.
+     cards    [{ "player": "<player id>", "type": "Y"|"R", "min": 9 }]
+     motm     "<player id>" or null   (man of the match)
+     gk       optional { "home": "<player id>", "away": "<player id>" } if someone else kept goal
+     provisional  true = fixture order not confirmed yet (shown as "Order TBC")
+   ===================================================================== */
+window.WD_UPDATED = null;
+window.WD_MATCHES = [
+    {"id": "md1-1", "md": 1, "kickoff": "2026-12-10T21:00:00+05:30", "home": "frost-united", "away": "north-pole-fc", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null},
+    {"id": "md1-2", "md": 1, "kickoff": "2026-12-10T21:15:00+05:30", "home": "north-pole-fc", "away": "merry-mavricks", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null},
+    {"id": "md1-3", "md": 1, "kickoff": "2026-12-10T21:30:00+05:30", "home": "grinchester-city", "away": "frost-united", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null},
+    {"id": "md1-4", "md": 1, "kickoff": "2026-12-10T21:45:00+05:30", "home": "frost-united", "away": "merry-mavricks", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null},
+    {"id": "md1-5", "md": 1, "kickoff": "2026-12-10T22:00:00+05:30", "home": "grinchester-city", "away": "north-pole-fc", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null},
+    {"id": "md1-6", "md": 1, "kickoff": "2026-12-10T22:15:00+05:30", "home": "merry-mavricks", "away": "grinchester-city", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null},
+    {"id": "md2-1", "md": 2, "kickoff": "2026-12-15T21:00:00+05:30", "home": "north-pole-fc", "away": "frost-united", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null, "provisional": true},
+    {"id": "md2-2", "md": 2, "kickoff": "2026-12-15T21:15:00+05:30", "home": "merry-mavricks", "away": "north-pole-fc", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null, "provisional": true},
+    {"id": "md2-3", "md": 2, "kickoff": "2026-12-15T21:30:00+05:30", "home": "frost-united", "away": "grinchester-city", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null, "provisional": true},
+    {"id": "md2-4", "md": 2, "kickoff": "2026-12-15T21:45:00+05:30", "home": "merry-mavricks", "away": "frost-united", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null, "provisional": true},
+    {"id": "md2-5", "md": 2, "kickoff": "2026-12-15T22:00:00+05:30", "home": "north-pole-fc", "away": "grinchester-city", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null, "provisional": true},
+    {"id": "md2-6", "md": 2, "kickoff": "2026-12-15T22:15:00+05:30", "home": "grinchester-city", "away": "merry-mavricks", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null, "provisional": true},
+    {"id": "md3-1", "md": 3, "kickoff": "2026-12-23T21:00:00+05:30", "home": "frost-united", "away": "north-pole-fc", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null, "provisional": true},
+    {"id": "md3-2", "md": 3, "kickoff": "2026-12-23T21:15:00+05:30", "home": "north-pole-fc", "away": "merry-mavricks", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null, "provisional": true},
+    {"id": "md3-3", "md": 3, "kickoff": "2026-12-23T21:30:00+05:30", "home": "grinchester-city", "away": "frost-united", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null, "provisional": true},
+    {"id": "md3-4", "md": 3, "kickoff": "2026-12-23T21:45:00+05:30", "home": "frost-united", "away": "merry-mavricks", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null, "provisional": true},
+    {"id": "md3-5", "md": 3, "kickoff": "2026-12-23T22:00:00+05:30", "home": "grinchester-city", "away": "north-pole-fc", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null, "provisional": true},
+    {"id": "md3-6", "md": 3, "kickoff": "2026-12-23T22:15:00+05:30", "home": "merry-mavricks", "away": "grinchester-city", "status": "scheduled", "score": null, "goals": [], "cards": [], "motm": null, "provisional": true}
+];

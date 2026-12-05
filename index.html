@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Winter Derby</title>
+<meta name="description" content="Winter Derby Season 1: fixtures, results, standings, clubs and player stats for Merry Mavricks, Grinchester City, Frost United and North Pole FC.">
+<meta name="theme-color" content="#0D090D">
+<meta property="og:title" content="Winter Derby · Season 1">
+<meta property="og:description" content="Fixtures, results, standings and stats.">
+<meta property="og:image" content="assets/video/wd-intro-poster.jpg">
+<link rel="icon" href="assets/brand/favicon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="ambient"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<!-- Intro: the trophy reveal, once per visit -->
+<div class="intro" id="intro" hidden>
+  <video id="introVid" muted playsinline preload="auto" poster="assets/video/wd-intro-poster.jpg">
+    <source src="assets/video/wd-intro.webm" type="video/webm">
+    <source src="assets/video/wd-intro.mp4" type="video/mp4">
+  </video>
+  <button class="skip" id="skip">Skip intro</button>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="trophy" viewBox="0 0 100 130"><path d="M4 2h30l16 34L66 2h30L64 70l14 46H22l14-46z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M22 120h56v8H22z" fill="currentColor"/></symbol>
+  <symbol id="el-earth" viewBox="0 0 24 24"><path d="M2 20 9 8l4 6 3-4 6 10z" fill="#fff"/></symbol>
+  <symbol id="el-water" viewBox="0 0 24 24"><path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z" fill="#fff"/></symbol>
+  <symbol id="el-fire" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#fff"/></symbol>
+  <symbol id="el-air" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 13h16a3 3 0 1 1-3 3M3 18h8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="el-snow" viewBox="0 0 24 24"><path d="M12 1v22M2.5 6.5l19 11M21.5 6.5l-19 11M9 3l3 3 3-3M9 21l3-3 3 3M3.5 10l4-1-1-4M20.5 14l-4 1 1 4M3.5 14l4 1-1 4M20.5 10l-4-1 1-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Winter Derby home">
+      <img src="assets/brand/wd-logo-white.png" alt="">
+      <div><b>WINTER <span>DERBY</span></b><small>SEASON 1 · A.F.A</small></div>
+    </a>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i></button>
+    <nav class="menu" id="menu">
+      <a href="#home" data-v="home">Home</a>
+      <a href="#matches" data-v="matches">Matches</a>
+      <a href="#standings" data-v="standings">Standings</a>
+      <a href="#clubs" data-v="clubs">Clubs</a>
+      <a href="#players" data-v="players">Players</a>
+      <a href="#stats" data-v="stats">Stats</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ================= HOME ================= -->
+  <section class="view" id="v-home">
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="wrap">
+        <div>
+          <div class="afa">A.F.A PRESENTS</div>
+          <h1 class="wordmark" aria-label="Winter Derby"><span class="w split" data-split>WINTER</span><span class="d split" data-split style="--d0:350ms">DERBY</span></h1>
+          <div class="meta">
+            <span><i class="dot"></i>Season 1</span>
+            <span>10 · 15 · 23 December</span>
+            <span><em>4 clubs · 20 players · 18 matches</em></span>
+          </div>
+          <div class="ctas">
+            <a class="btn" href="#matches">Fixtures &amp; results</a>
+            <a class="btn ghost" href="#standings">Standings</a>
+          </div>
+        </div>
+        <div class="hero-vid" id="heroVid" title="Replay">
+          <video muted playsinline preload="auto" poster="assets/video/wd-intro-poster.jpg">
+            <source src="assets/video/wd-intro.webm" type="video/webm">
+            <source src="assets/video/wd-intro.mp4" type="video/mp4">
+          </video>
+          <button class="replay" aria-label="Replay trophy animation">REPLAY ↻</button>
+        </div>
+      </div>
+    </div>
+    <div class="next" id="next"></div>
+
+    <div class="band"><div class="wrap">
+      <div class="sec-head rv"><div><p class="kicker"><i class="dot"></i><span id="stripLabel">Matchday 1</span></p><h2>Matches</h2></div><a class="more" href="#matches">All matches</a></div>
+      <div class="mstrip rv" id="homeStrip"></div>
+    </div></div>
+
+    <div class="band" style="padding-top:0"><div class="wrap cols">
+      <div class="rv">
+        <div class="sec-head"><div><p class="kicker"><i class="dot"></i>Live table</p><h2>Standings</h2></div><a class="more" href="#standings">Full table</a></div>
+        <div class="glass tbl-wrap scroll" id="homeTable"></div>
+      </div>
+      <div class="rv">
+        <div class="sec-head"><div><p class="kicker"><i class="dot"></i>Golden boot</p><h2>Top scorers</h2></div><a class="more" href="#stats">All stats</a></div>
+        <div class="glass board" id="homeScorers"></div>
+      </div>
+    </div></div>
+
+    <div class="band" style="padding-top:0"><div class="wrap">
+      <div class="sec-head rv"><div><p class="kicker"><i class="dot"></i>The four</p><h2>Clubs</h2></div><a class="more" href="#clubs">Club profiles</a></div>
+      <div class="cgrid" id="homeClubs"></div>
+    </div></div>
+  </section>
+
+  <!-- ================= MATCHES ================= -->
+  <section class="view" id="v-matches">
+    <div class="phero"><div class="wrap">
+      <p class="kicker"><i class="dot"></i>Season 1 · 18 matches</p>
+      <h1 class="split" data-split>MATCHES</h1>
+      <p class="lead">Every Winter Derby fixture and result. Kick-off times are IST. Tap a match for goals, assists and cards.</p>
+      <svg class="chev" style="color:var(--neon)"><use href="#trophy"/></svg>
+    </div></div>
+    <div class="band"><div class="wrap">
+      <div class="filters">
+        <div class="tabs" id="mdTabs"></div>
+        <div class="tabs" id="clubTabs"></div>
+      </div>
+      <div id="matchList"></div>
+    </div></div>
+  </section>
+
+  <!-- ================= STANDINGS ================= -->
+  <section class="view" id="v-standings">
+    <div class="phero"><div class="wrap">
+      <p class="kicker"><i class="dot"></i>Updated after every match</p>
+      <h1 class="split" data-split>STANDINGS</h1>
+      <p class="lead">Three points for a win, one for a draw. Ties are split by goal difference, then goals scored, then head-to-head points.</p>
+      <svg class="chev" style="color:var(--neon)"><use href="#trophy"/></svg>
+    </div></div>
+    <div class="band"><div class="wrap">
+      <div class="filters"><div class="tabs" id="snapTabs"></div><span class="tag" id="snapNote"></span></div>
+      <div class="glass tbl-wrap scroll rv" id="fullTable"></div>
+      <div class="legend" id="legend"></div>
+      <div class="sec-head rv" style="margin-top:56px"><div><p class="kicker"><i class="dot"></i>Race for the trophy</p><h2>Position by matchday</h2></div></div>
+      <div class="glass panel rv"><div class="fig" id="posChart"></div></div>
+    </div></div>
+  </section>
+
+  <!-- ================= CLUBS ================= -->
+  <section class="view" id="v-clubs">
+    <div class="phero"><div class="wrap">
+      <p class="kicker"><i class="dot"></i>Four crests, one trophy</p>
+      <h1 class="split" data-split>CLUBS</h1>
+      <p class="lead">Meet the four Winter Derby clubs: their crests, colours, captains and squads.</p>
+      <svg class="chev" style="color:var(--neon)"><use href="#trophy"/></svg>
+    </div></div>
+    <div class="band"><div class="wrap"><div class="cgrid" id="clubGrid"></div></div></div>
+  </section>
+
+  <!-- ================= CLUB DETAIL ================= -->
+  <section class="view" id="v-club"></section>
+
+  <!-- ================= PLAYERS ================= -->
+  <section class="view" id="v-players">
+    <div class="phero"><div class="wrap">
+      <p class="kicker"><i class="dot"></i>Squads revealed</p>
+      <h1 class="split" data-split>PLAYERS</h1>
+      <p class="lead">All 20 players, with position, APL element and season numbers. Tap a card for the match-by-match log.</p>
+      <svg class="chev" style="color:var(--neon)"><use href="#trophy"/></svg>
+    </div></div>
+    <div class="band"><div class="wrap">
+      <div class="filters">
+        <div class="tabs" id="pClubTabs"></div>
+        <div class="tabs" id="pPosTabs"></div>
+        <input class="search" id="pSearch" type="search" placeholder="Search players" aria-label="Search players">
+      </div>
+      <div class="pgrid" id="playerGrid"></div>
+    </div></div>
+  </section>
+
+  <!-- ================= STATS ================= -->
+  <section class="view" id="v-stats">
+    <div class="phero"><div class="wrap">
+      <p class="kicker"><i class="dot"></i>Season 1 numbers</p>
+      <h1 class="split" data-split>STATS</h1>
+      <p class="lead">Leaders for every category, worked out from the match results.</p>
+      <svg class="chev" style="color:var(--neon)"><use href="#trophy"/></svg>
+    </div></div>
+    <div class="band"><div class="wrap">
+      <div class="filters"><div class="tabs" id="statTabs"></div></div>
+      <div class="lgrid" id="statBoards"></div>
+    </div></div>
+  </section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Details">
+  <div class="box glass"><button class="x" id="mClose" aria-label="Close">×</button><div id="mBody"></div></div>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <img class="logo" src="assets/brand/wd-logo-white.png" alt="Winter Derby">
+    <div>
+      <div class="crests" id="footCrests"></div>
+      <p>Winter Derby · Season 1 · A.F.A, a free, friendly competition. <span id="updated"></span></p>
+    </div>
+    <a class="admin" href="admin.html">Match admin →</a>
+  </div>
+</footer>
+
+<script src="data/league.js"></script>
+<script src="data/matches.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
