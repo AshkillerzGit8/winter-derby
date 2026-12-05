@@ -372,4 +372,7 @@ h3{font-size:28px}
 .theme.playing .tp-play{animation:tpglow 2.4s ease-in-out infinite}
 @keyframes tpglow{50%{box-shadow:0 0 22px rgba(80,242,121,.55)}}
 @media(max-width:520px){.theme{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"play info" "bar bar" "ctl ctl";gap:10px 14px}.tp-ctl{justify-content:flex-end}}
-.spot iframe{display:block;border:0}
+/* Spotify embed is cross-origin: tint it with a colour-blend layer and a neon frame */
+.spot{position:relative;isolation:isolate;border-radius:12px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 0 28px rgba(80,242,121,.16)}
+.spot::after{content:"";position:absolute;inset:0;background:var(--neon);mix-blend-mode:color;pointer-events:none}
+.spot iframe{display:block;border:0;border-radius:0!important}
