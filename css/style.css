@@ -148,7 +148,7 @@ h3{font-size:28px}
   linear-gradient(0deg,#0D090D 0%,transparent 35%)}
 @keyframes drift{to{transform:scale(1.12) translateX(-1.5%)}}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:32px;align-items:center;width:100%;padding-top:40px;padding-bottom:40px}
-.wordmark{font:600 clamp(84px,13vw,176px)/.78 var(--d);margin:6px 0 0;letter-spacing:.005em}
+.wordmark{font:400 clamp(84px,13vw,176px)/.78 "komu-new-c",var(--d);margin:6px 0 0;letter-spacing:.005em}
 .wordmark .w{color:var(--neon);text-shadow:0 0 40px rgba(80,242,121,.35)}
 .wordmark .d{color:var(--derby);display:block;padding-left:.55em}
 .afa{font:600 18px var(--c);letter-spacing:.32em;color:var(--mute)}
