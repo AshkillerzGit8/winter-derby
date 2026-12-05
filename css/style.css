@@ -259,7 +259,8 @@ h3{font-size:28px}
 .chero .back:hover{color:var(--ink)}
 .chero .facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:16px;font:600 16px var(--c);letter-spacing:.03em}
 .chero .facts span{color:rgba(242,242,242,.7);font-weight:500;margin-right:6px}
-.swatch{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(255,255,255,.4)}
+.cquote{margin:16px 0 0;padding:4px 0 4px 16px;border-left:3px solid var(--neon);font:italic 500 20px var(--b);color:var(--ink);line-height:1.4}
+.cquote cite{display:block;margin-top:6px;font:600 14px var(--c);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 @media(max-width:600px){.chero .wrap{grid-template-columns:1fr;text-align:center;justify-items:center}.chero .facts{justify-content:center}}
 .cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:900px){.cols{grid-template-columns:1fr}}

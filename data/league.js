@@ -38,10 +38,9 @@ window.WD_LEAGUE = {
       crest: "assets/crests/merry-mavricks.svg",
       colors: { primary: "#730000", secondary: "#EAF6AD", deep: "#5A0000" },
       captain: "bhailu",
-      emblem: "A hollow-body archtop guitar inside a double-ring roundel, with a four-arm snowflake below",
-      crestStyle: "Winged shield with an arched swallowtail ribbon",
-      lettering: "Exo 2 SemiBold",
-      about: "Red and cream, built around a guitar. The Mavricks' shield carries the club name on an arched ribbon, a tilted archtop guitar in the centre roundel and a snowflake at the base."
+      about: "Merry Mavricks bring the noise. They play loud, play together and never miss a beat.",
+      quote: "You can’t win together if you don’t work together.",
+      quoteBy: "Nick Saban"
     },
     {
       id: "grinchester-city",
@@ -50,10 +49,9 @@ window.WD_LEAGUE = {
       crest: "assets/crests/grinchester-city.svg",
       colors: { primary: "#2B5910", secondary: "#AF1F0D", deep: "#1D3D0B" },
       captain: "ashish",
-      emblem: "A nutcracker soldier juggling a football, under a holly sprig and three stars",
-      crestStyle: "Roundel with a bulged shield and candy-cane base",
-      lettering: "Alfa Slab One",
-      about: "Green, red and white. City's roundel holds a shield with a nutcracker mascot keeping a football up, three stars on the chief, holly on top and candy-cane stripes in the point."
+      about: "Grinchester City steal the ball and the show. Every point they get, they earn.",
+      quote: "The man on top of the mountain didn’t fall there.",
+      quoteBy: "Vince Lombardi"
     },
     {
       id: "frost-united",
@@ -62,10 +60,9 @@ window.WD_LEAGUE = {
       crest: "assets/crests/frost-united.svg",
       colors: { primary: "#00DBDB", secondary: "#000F91", deep: "#007A85" },
       captain: "dipanshu",
-      emblem: "A sunburst over the FROST name band, a downward chevron and four snowflakes",
-      crestStyle: "Pointed shield with sunburst panel",
-      lettering: "Protest Strike",
-      about: "Ice cyan and navy. United's pointed shield has a sunburst at the top, FROST across a wide band, a chevron with an arrow and snowflakes along its arms, with UNITED at the point."
+      about: "Frost United stay cool under pressure: calm on the ball, ice cold in front of goal.",
+      quote: "It doesn’t matter what people say about me. I weather the storm.",
+      quoteBy: "Terrell Owens"
     },
     {
       id: "north-pole-fc",
@@ -74,10 +71,9 @@ window.WD_LEAGUE = {
       crest: "assets/crests/north-pole-fc.svg",
       colors: { primary: "#020F59", secondary: "#6AA0F7", deep: "#010833" },
       captain: "neel",
-      emblem: "A sixteen-point compass rose, with ARCTIC at the base",
-      crestStyle: "Heater shield",
-      lettering: "Sans display",
-      about: "Navy and ice blue. North Pole's shield carries a compass rose pointing the way north, with ARCTIC set along the base."
+      about: "North Pole FC always know which way they’re heading: straight to the top.",
+      quote: "Set your goals high, and don’t stop till you get there.",
+      quoteBy: "Bo Jackson"
     }
   ],
 

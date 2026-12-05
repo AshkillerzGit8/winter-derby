@@ -249,11 +249,11 @@ function renderClub(id) {
     ${crest(id, 'crest big', 240)}
     <div><a class="back" href="#clubs">← All clubs</a><p class="kicker" style="color:var(--ink)">${r.pos}${['st', 'nd', 'rd', 'th'][Math.min(r.pos - 1, 3)]} in the table · ${r.Pts} pts</p>
       <h1 class="split" data-split>${esc(c.name.toUpperCase())}</h1>
-      <div class="facts"><div><span>Captain</span>${pname(c.captain)}</div><div><span>Colours</span><i class="swatch" style="background:${esc(c.colors.primary)}"></i><i class="swatch" style="background:${esc(c.colors.secondary)}"></i></div><div><span>Crest</span>${esc(c.crestStyle)}</div><div><span>Lettering</span>${esc(c.lettering)}</div></div>
+      <div class="facts"><div><span>Captain</span>${pname(c.captain)}</div></div>
     </div></div></div>
   <div class="band"><div class="wrap cols">
     <div>
-      <div class="glass panel rv" style="margin-bottom:20px"><h3>About the club</h3><p class="lead" style="margin:0">${esc(c.about)}</p><p class="lead" style="margin-top:10px"><b style="color:var(--ink)">Emblem:</b> ${esc(c.emblem)}.</p></div>
+      <div class="glass panel rv" style="margin-bottom:20px"><h3>${esc(c.name)}</h3><p class="lead" style="margin:0">${esc(c.about)}</p>${c.quote ? `<blockquote class="cquote">“${esc(c.quote)}”<cite>${esc(c.quoteBy)}</cite></blockquote>` : ''}</div>
       <div class="glass panel rv"><h3>Squad</h3><div class="scroll"><table class="tbl"><thead><tr><th class="l">Player</th><th class="l">Pos</th><th>App</th><th>G</th><th>A</th><th class="hide-s">CS</th><th class="hide-s">MOTM</th></tr></thead><tbody>
       ${sq.map(p => { const st = PS[p.id], el = L.elements[p.element]; return `<tr data-p="${esc(p.id)}" style="cursor:pointer"><td class="l"><span class="club" style="font-size:20px"><span class="el" style="background:${esc(el.color)}" title="${esc(el.label)}"><svg><use href="#el-${esc(p.element)}"/></svg></span>${esc(p.name)}${c.captain === p.id ? ' <span class="tag" style="font-size:11px">C</span>' : ''}</span></td><td class="l" style="color:var(--mute)">${esc(L.positions[p.pos])}</td><td>${st.apps}</td><td>${st.goals}</td><td>${st.assists}</td><td class="hide-s">${st.cs}</td><td class="hide-s">${st.motm}</td></tr>`; }).join('')}
       </tbody></table></div></div>
