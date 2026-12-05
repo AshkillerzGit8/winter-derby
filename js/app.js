@@ -363,7 +363,7 @@ function observe() {
 }
 
 /* ============ router ============ */
-const VIEWS = { home: renderHome, matches: renderMatches, standings: renderStandings, clubs: renderClubs, players: renderPlayers, stats: renderStats };
+const VIEWS = { home: renderHome, matches: renderMatches, standings: renderStandings, clubs: renderClubs, players: renderPlayers, stats: renderStats, music: () => {} };
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'home';
   let v = h, arg;
@@ -412,6 +412,24 @@ if (wantIntro) {
   iVid.play().catch(done);
   setTimeout(done, 11000);
 } else { playHero(); }
+
+/* ============ music: theme song player ============ */
+(() => {
+  const a = $('#tpAudio'), play = $('#tpPlay'), seek = $('#tpSeek'), card = $('#theme');
+  const fmt = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
+  const ICON = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>' };
+  const sync = () => { const on = !a.paused; play.innerHTML = on ? ICON.pause : ICON.play; play.setAttribute('aria-label', on ? 'Pause' : 'Play'); card.classList.toggle('playing', on); };
+  const go = () => a.play().catch(() => {});
+  play.addEventListener('click', () => a.paused ? go() : a.pause());
+  $('#tpBack').addEventListener('click', () => { a.currentTime = Math.max(0, a.currentTime - 10); });
+  $('#tpRestart').addEventListener('click', () => { a.currentTime = 0; go(); });
+  let dragging = false;
+  seek.addEventListener('input', () => { dragging = true; $('#tpCur').textContent = fmt(seek.value / 100 * a.duration); });
+  seek.addEventListener('change', () => { if (isFinite(a.duration)) a.currentTime = seek.value / 100 * a.duration; dragging = false; });
+  a.addEventListener('loadedmetadata', () => { $('#tpDur').textContent = fmt(a.duration); });
+  a.addEventListener('timeupdate', () => { if (dragging) return; $('#tpCur').textContent = fmt(a.currentTime); if (a.duration) seek.value = a.currentTime / a.duration * 100; });
+  ['play', 'pause', 'ended'].forEach(e => a.addEventListener(e, sync));
+})();
 
 /* ============ snow ============ */
 (() => {

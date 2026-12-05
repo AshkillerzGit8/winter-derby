@@ -350,3 +350,23 @@ h3{font-size:28px}
 .foot .admin{font:600 14px var(--c);color:var(--dim);letter-spacing:.05em;min-height:44px;display:inline-flex;align-items:center}
 .foot .admin:hover{color:var(--neon)}
 @media(max-width:700px){.foot .wrap{grid-template-columns:1fr;justify-items:center;text-align:center}.foot .crests{justify-content:center}}
+/* ---------- music ---------- */
+.music{display:grid;gap:24px}
+.theme{display:grid;grid-template-columns:160px minmax(0,1fr);gap:28px;align-items:center;padding:28px}
+.theme-art{aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line2);background:radial-gradient(circle at 50% 42%,rgba(80,242,121,.22),rgba(13,9,13,.5) 70%);transition:box-shadow .4s}
+.theme-art img{width:72%;height:auto}
+.theme.playing .theme-art{animation:tpglow 2.4s ease-in-out infinite}
+@keyframes tpglow{50%{box-shadow:0 0 28px rgba(80,242,121,.35)}}
+.theme h2{font-size:clamp(38px,5vw,52px);line-height:1;margin:6px 0 2px}
+.theme-sub{font:500 16px var(--c);color:var(--mute);margin:0 0 16px}
+.tp-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font:600 14px var(--c);color:var(--dim);font-variant-numeric:tabular-nums}
+.tp-bar input{width:100%;height:28px;accent-color:var(--neon);cursor:pointer}
+.tp-ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.tp-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line2);color:var(--ink);font:600 15px var(--c);letter-spacing:.05em}
+.tp-b:hover{border-color:var(--neon);color:var(--neon)}
+.tp-b svg{width:18px;height:18px;fill:currentColor}
+.tp-b.tp-play{width:56px;height:56px;padding:0;border:0;border-radius:50%;background:var(--neon);color:#0D090D}
+.tp-b.tp-play:hover{color:#0D090D;filter:brightness(1.1)}
+.tp-b.tp-play svg{width:22px;height:22px}
+.spot iframe{display:block;border:0}
+@media(max-width:640px){.theme{grid-template-columns:1fr;text-align:center;padding:22px}.theme-art{width:120px;margin:0 auto}.theme .kicker{justify-content:center}.tp-ctl{justify-content:center}}
