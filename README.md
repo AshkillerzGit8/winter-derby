@@ -30,10 +30,10 @@ assets/             crests, logo, intro video, fonts, backgrounds
    Personal access tokens → Fine-grained tokens → Generate new token**.
    Repository access: *Only select repositories* → `winter-derby`.
    Permissions: **Contents → Read and write**. Copy the token.
-2. Open `https://<your-username>.github.io/winter-derby/admin.html`
-   (there is also a *Match admin* link in the site footer).
-3. Open **GitHub publishing settings**, fill in owner, repository and token, then **Save settings**.
-   The token is stored only in that browser.
+2. Open `https://ashkillerzgit8.github.io/winter-derby/admin.html` (bookmark it: it is not linked from the site).
+3. The page is locked. Paste your token and press **Unlock**. The page asks GitHub who owns the token and
+   only opens for the `AshkillerzGit8` account. The token is then remembered in that browser only;
+   press **Lock** (top right) to remove it, for example on a shared computer.
 4. Pick a match on the left and enter:
    * the score, or add goals with **+ Goal** (scorer, assist, minute, own goal); the score follows the goals
    * **Live** during a match, **Full time** when it ends
@@ -46,7 +46,7 @@ and publish at the end. If you switch devices, press **Pull latest from GitHub**
 
 ### Option B: by hand
 
-Use **Download matches.js** in the admin (no token needed) and upload it to the `data` folder
+Use **Download matches.js** in the admin and upload it to the `data` folder
 on GitHub, replacing the old file. Or edit `data/matches.js` directly on GitHub: each match line has
 `status`, `score`, `goals`, `cards` and `motm` (the format is explained at the top of the file).
 

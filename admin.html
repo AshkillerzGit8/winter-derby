@@ -51,15 +51,32 @@ details.gh{margin-top:20px;padding:16px 20px}
 details.gh summary{cursor:pointer;font:600 20px var(--d);min-height:32px}
 .help{font-size:14.5px;color:var(--mute);margin:8px 0 14px}
 .help code{background:#141014;padding:1px 5px}
+/* lock screen: nothing but the gate shows until the owner's GitHub token is verified */
+body.locked main,body.locked .bar2,body.locked #lockBtn{display:none}
+body:not(.locked) #gate{display:none}
+#gate{max-width:460px;margin:12vh auto 60px;padding:32px 28px;text-align:center}
+#gate h1{font-size:44px;line-height:1;margin-bottom:8px}
+#gate form{display:grid;gap:12px;margin-top:20px;text-align:left}
+#gateMsg{min-height:22px;font:500 15px var(--c);color:var(--gold);margin-top:12px}
 textarea{width:100%;min-height:240px;font:13px/1.4 ui-monospace,Consolas,monospace;background:#141014;color:var(--ink);border:1px solid var(--line);padding:10px}
 </style>
 </head>
-<body>
+<body class="locked">
 <div class="ambient"></div>
 <header class="nav"><div class="wrap">
   <a class="brand" href="index.html"><img src="assets/brand/wd-logo-white.png" alt=""><div><b>WINTER <span>DERBY</span></b><small>MATCH ADMIN</small></div></a>
-  <nav class="menu" style="display:flex;position:static;opacity:1;visibility:visible;transform:none;flex-direction:row;background:none;padding:0;border:0"><a href="index.html">← Back to site</a></nav>
+  <nav class="menu" style="display:flex;position:static;opacity:1;visibility:visible;transform:none;flex-direction:row;background:none;padding:0;border:0"><a href="index.html">← Back to site</a><button class="small" id="lockBtn" type="button">Lock</button></nav>
 </div></header>
+
+<section class="glass" id="gate" aria-labelledby="gateTitle">
+  <h1 id="gateTitle">Private</h1>
+  <p class="help">Match admin is for the league organiser only. Unlock with your GitHub access token.</p>
+  <form id="gateForm" autocomplete="off">
+    <label>GitHub access token<input id="gateTok" type="password" autocomplete="off" placeholder="github_pat_…" required></label>
+    <button class="btn sm" id="gateGo" type="submit">Unlock</button>
+  </form>
+  <p id="gateMsg" role="status"></p>
+</section>
 
 <main class="wrap">
   <details class="glass gh" id="ghBox">
@@ -262,7 +279,7 @@ for (const k of ['owner', 'repo', 'branch', 'path']) if (!gh[k]) gh[k] = GH_DEFA
 if (!gh.token) $('#ghBox').open = true;
 const readGh = () => { for (const k of ['owner', 'repo', 'branch', 'path', 'token']) gh[k] = $('#gh' + k[0].toUpperCase() + k.slice(1)).value.trim(); ls.set('wd-gh', gh); };
 $('#ghSave').addEventListener('click', () => { readGh(); msg('Settings saved in this browser.'); });
-$('#ghForget').addEventListener('click', () => { gh.token = ''; $('#ghToken').value = ''; ls.set('wd-gh', gh); msg('Token removed from this browser.'); });
+$('#ghForget').addEventListener('click', () => { forget(); lock('Token removed from this browser.'); });
 const api = (url, opts = {}) => fetch(`https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/contents/${gh.path.split('/').map(encodeURIComponent).join('/')}${url}`, { ...opts, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${gh.token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) } });
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
@@ -293,7 +310,29 @@ $('#publish').addEventListener('click', async () => {
   btn.disabled = false;
 });
 
+/* ---- Lock: only a token that belongs to the site owner's GitHub account opens the admin ---- */
+const ADMIN_LOGIN = 'AshkillerzGit8';
+const forget = () => { gh.token = ''; $('#ghToken').value = ''; ls.set('wd-gh', gh); };
+const lock = why => { document.body.classList.add('locked'); $('#gateMsg').textContent = why || ''; $('#gateTok').focus(); };
+async function unlock(token, saved) {
+  if (!token) return lock('');
+  $('#gateGo').disabled = true; $('#gateMsg').textContent = 'Checking with GitHub…';
+  try {
+    const r = await fetch('https://api.github.com/user', { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28' } });
+    if (r.status === 401) { if (saved) forget(); return lock('That token is not valid or has expired.'); }
+    if (!r.ok) return lock(`GitHub answered ${r.status}. Try again in a moment.`);
+    const me = await r.json();
+    if (String(me.login).toLowerCase() !== ADMIN_LOGIN.toLowerCase()) { if (saved) forget(); return lock('Access denied. This page is private.'); }
+    gh.token = token; $('#ghToken').value = token; ls.set('wd-gh', gh);
+    $('#gateTok').value = ''; $('#gateMsg').textContent = ''; document.body.classList.remove('locked'); msg(`Unlocked as ${me.login}.`);
+  } catch { lock('Could not reach GitHub. Check your connection and try again.'); }
+  finally { $('#gateGo').disabled = false; }
+}
+$('#gateForm').addEventListener('submit', e => { e.preventDefault(); unlock($('#gateTok').value.trim(), false); });
+$('#lockBtn').addEventListener('click', () => { forget(); lock('Locked. Your token was removed from this browser.'); });
+
 render();
+unlock(gh.token, true);
 }
 </script>
 </body>
