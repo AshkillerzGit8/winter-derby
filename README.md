@@ -21,6 +21,9 @@ assets/             crests, logo, intro video, fonts, backgrounds
 3. Go to **Settings → Pages**. Under *Build and deployment* pick
    **Deploy from a branch**, branch `main`, folder `/ (root)`, and **Save**.
 4. After a minute the site is live at `https://<your-username>.github.io/winter-derby/`.
+5. Custom domain (this site): a GoDaddy CNAME record `winterderby` → `ashkillerzgit8.github.io`,
+   and **Settings → Pages → Custom domain** set to `winterderby.ashkillerz.com` (that is what the `CNAME` file is).
+   The live site is `https://winterderby.ashkillerz.com/`; the old github.io address redirects there.
 
 ## 2. Update results after every session
 
@@ -30,7 +33,7 @@ assets/             crests, logo, intro video, fonts, backgrounds
    Personal access tokens → Fine-grained tokens → Generate new token**.
    Repository access: *Only select repositories* → `winter-derby`.
    Permissions: **Contents → Read and write**. Copy the token.
-2. Open `https://ashkillerzgit8.github.io/winter-derby/admin.html` (bookmark it: it is not linked from the site).
+2. Open `https://winterderby.ashkillerz.com/admin.html` (bookmark it: it is not linked from the site).
 3. The page is locked. Paste your token and press **Unlock**. The page asks GitHub who owns the token and
    only opens for the `AshkillerzGit8` account. The token is then remembered in that browser only;
    press **Lock** (top right) to remove it, for example on a shared computer.
