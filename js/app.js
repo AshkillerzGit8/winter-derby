@@ -413,22 +413,24 @@ if (wantIntro) {
   setTimeout(done, 11000);
 } else { playHero(); }
 
-/* ============ music: theme song player ============ */
+/* ============ music: theme song players (one plays at a time) ============ */
 (() => {
-  const a = $('#tpAudio'), play = $('#tpPlay'), seek = $('#tpSeek'), card = $('#theme');
-  const fmt = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
+  const cards = $$('.theme'), fmt = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
   const ICON = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>' };
-  const sync = () => { const on = !a.paused; play.innerHTML = on ? ICON.pause : ICON.play; play.setAttribute('aria-label', on ? 'Pause' : 'Play'); card.classList.toggle('playing', on); };
-  const go = () => a.play().catch(() => {});
-  play.addEventListener('click', () => a.paused ? go() : a.pause());
-  $('#tpBack').addEventListener('click', () => { a.currentTime = Math.max(0, a.currentTime - 10); });
-  $('#tpRestart').addEventListener('click', () => { a.currentTime = 0; go(); });
-  let dragging = false;
-  seek.addEventListener('input', () => { dragging = true; $('#tpCur').textContent = fmt(seek.value / 100 * a.duration); });
-  seek.addEventListener('change', () => { if (isFinite(a.duration)) a.currentTime = seek.value / 100 * a.duration; dragging = false; });
-  a.addEventListener('loadedmetadata', () => { $('#tpDur').textContent = fmt(a.duration); });
-  a.addEventListener('timeupdate', () => { if (dragging) return; $('#tpCur').textContent = fmt(a.currentTime); if (a.duration) seek.value = a.currentTime / a.duration * 100; });
-  ['play', 'pause', 'ended'].forEach(e => a.addEventListener(e, sync));
+  cards.forEach(card => {
+    const a = $('audio', card), play = $('.tp-play', card), seek = $('.tp-seek', card), cur = $('.tp-cur', card), name = $('h2', card).textContent;
+    const go = () => { cards.forEach(c => c !== card && $('audio', c).pause()); a.play().catch(() => {}); };
+    const sync = () => { const on = !a.paused; play.innerHTML = on ? ICON.pause : ICON.play; play.setAttribute('aria-label', (on ? 'Pause ' : 'Play ') + name); card.classList.toggle('playing', on); };
+    play.addEventListener('click', () => a.paused ? go() : a.pause());
+    $('.tp-back', card).addEventListener('click', () => { a.currentTime = Math.max(0, a.currentTime - 10); });
+    $('.tp-restart', card).addEventListener('click', () => { a.currentTime = 0; go(); });
+    let dragging = false;
+    seek.addEventListener('input', () => { dragging = true; cur.textContent = fmt(seek.value / 100 * a.duration); });
+    seek.addEventListener('change', () => { if (isFinite(a.duration)) a.currentTime = seek.value / 100 * a.duration; dragging = false; });
+    a.addEventListener('loadedmetadata', () => { $('.tp-dur', card).textContent = fmt(a.duration); });
+    a.addEventListener('timeupdate', () => { if (dragging) return; cur.textContent = fmt(a.currentTime); if (a.duration) seek.value = a.currentTime / a.duration * 100; });
+    ['play', 'pause', 'ended'].forEach(e => a.addEventListener(e, sync));
+  });
 })();
 
 /* ============ snow ============ */

@@ -352,7 +352,8 @@ h3{font-size:28px}
 @media(max-width:700px){.foot .wrap{grid-template-columns:1fr;justify-items:center;text-align:center}.foot .crests{justify-content:center}}
 /* ---------- music ---------- */
 .music{display:grid;gap:24px}
-.theme{display:grid;grid-template-columns:160px minmax(0,1fr);gap:28px;align-items:center;padding:28px}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:24px}
+.theme{display:grid;grid-template-columns:140px minmax(0,1fr);gap:24px;align-items:center;padding:24px}
 .theme-art{aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line2);background:radial-gradient(circle at 50% 42%,rgba(80,242,121,.22),rgba(13,9,13,.5) 70%);transition:box-shadow .4s}
 .theme-art img{width:72%;height:auto}
 .theme.playing .theme-art{animation:tpglow 2.4s ease-in-out infinite}

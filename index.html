@@ -189,24 +189,41 @@
     <div class="phero"><div class="wrap">
       <p class="kicker"><i class="dot"></i>Matchday soundtrack</p>
       <h1 class="split" data-split>MUSIC</h1>
-      <p class="lead">The Winter Derby theme song, and the playlist for the season.</p>
+      <p class="lead">The Winter Derby theme songs, and the playlist for the season.</p>
       <svg class="chev" style="color:var(--neon)"><use href="#trophy"/></svg>
     </div></div>
     <div class="band"><div class="wrap music">
-      <div class="glass theme" id="theme">
-        <div class="theme-art"><img src="assets/brand/wd-logo-white.png" alt=""></div>
-        <div>
-          <p class="kicker"><i class="dot"></i>Theme song</p>
-          <h2>Winter Carnival</h2>
-          <p class="theme-sub">Winter Derby · Season 1 theme</p>
-          <div class="tp-bar"><span id="tpCur">0:00</span><input type="range" id="tpSeek" min="0" max="100" step="0.1" value="0" aria-label="Position in song"><span id="tpDur">0:00</span></div>
-          <div class="tp-ctl">
-            <button class="tp-b" id="tpBack" type="button" aria-label="Rewind 10 seconds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6V2L5 7l6 5V8a6 6 0 1 1-6 6H3a8 8 0 1 0 8-8z"/></svg>10s</button>
-            <button class="tp-b tp-play" id="tpPlay" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
-            <button class="tp-b" id="tpRestart" type="button" aria-label="Play from the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>Restart</button>
+      <div class="themes">
+        <div class="glass theme">
+          <div class="theme-art"><img src="assets/brand/wd-logo-white.png" alt=""></div>
+          <div>
+            <p class="kicker"><i class="dot"></i>Theme song</p>
+            <h2>Winter Carnival</h2>
+            <p class="theme-sub">Winter Derby · Season 1</p>
+            <div class="tp-bar"><span class="tp-cur">0:00</span><input type="range" class="tp-seek" min="0" max="100" step="0.1" value="0" aria-label="Position in Winter Carnival"><span class="tp-dur">0:00</span></div>
+            <div class="tp-ctl">
+              <button class="tp-b tp-back" type="button" aria-label="Rewind Winter Carnival 10 seconds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6V2L5 7l6 5V8a6 6 0 1 1-6 6H3a8 8 0 1 0 8-8z"/></svg>10s</button>
+              <button class="tp-b tp-play" type="button" aria-label="Play Winter Carnival"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
+              <button class="tp-b tp-restart" type="button" aria-label="Play Winter Carnival from the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>Restart</button>
+            </div>
           </div>
+          <audio preload="metadata" src="assets/audio/winter-carnival-theme.mp3"></audio>
         </div>
-        <audio id="tpAudio" preload="metadata" src="assets/audio/winter-carnival-theme.mp3"></audio>
+        <div class="glass theme">
+          <div class="theme-art"><img src="assets/brand/wd-logo-white.png" alt=""></div>
+          <div>
+            <p class="kicker"><i class="dot"></i>Theme song</p>
+            <h2>Winter Is Coming</h2>
+            <p class="theme-sub">Winter Derby · Season 1</p>
+            <div class="tp-bar"><span class="tp-cur">0:00</span><input type="range" class="tp-seek" min="0" max="100" step="0.1" value="0" aria-label="Position in Winter Is Coming"><span class="tp-dur">0:00</span></div>
+            <div class="tp-ctl">
+              <button class="tp-b tp-back" type="button" aria-label="Rewind Winter Is Coming 10 seconds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6V2L5 7l6 5V8a6 6 0 1 1-6 6H3a8 8 0 1 0 8-8z"/></svg>10s</button>
+              <button class="tp-b tp-play" type="button" aria-label="Play Winter Is Coming"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
+              <button class="tp-b tp-restart" type="button" aria-label="Play Winter Is Coming from the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>Restart</button>
+            </div>
+          </div>
+          <audio preload="metadata" src="assets/audio/winter-is-coming-theme.mp3"></audio>
+        </div>
       </div>
       <div class="spot">
         <iframe data-testid="embed-iframe" title="Winter Derby playlist on Spotify" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/19IRpIkjOhKgVAemKWPE8I?utm_source=generator&amp;si=7e974fcb817541c8" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
