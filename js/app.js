@@ -403,9 +403,30 @@ function endIntro() {
 }
 const wantIntro = !RM && !store.get('wdIntro') && (!location.hash || location.hash === '#home');
 route();
+/* intro music: browsers usually block sound until the visitor interacts,
+   so try to autoplay, else start on the first tap or the "Sound on" button */
+const iAud = $('#introAud'), iSnd = $('#introSnd');
+const SND_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const SND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>';
+let sndMuted = false, sndDone = false;
+const sndSync = () => { const on = !iAud.paused; iSnd.innerHTML = on ? SND_ON + 'Mute' : SND_OFF + 'Sound on'; iSnd.setAttribute('aria-pressed', on); };
+const sndPlay = () => { if (!sndDone) iAud.play().catch(() => {}); };
+function sndFade() {
+  sndDone = true; if (iAud.paused) return;
+  const v0 = iAud.volume, t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / 900); iAud.volume = v0 * (1 - k); k < 1 ? requestAnimationFrame(step) : iAud.pause(); };
+  requestAnimationFrame(step);
+}
+['play', 'pause'].forEach(e => iAud.addEventListener(e, sndSync));
+iSnd.addEventListener('click', e => { e.stopPropagation(); sndMuted = !iAud.paused; sndMuted ? iAud.pause() : sndPlay(); });
+intro.addEventListener('pointerdown', e => { if (!sndMuted && iAud.paused && !e.target.closest('button')) sndPlay(); });
+sndSync();
+
 if (wantIntro) {
   intro.hidden = false; document.body.style.overflow = 'hidden';
-  const done = () => { document.body.style.overflow = ''; endIntro(); };
+  iAud.volume = .8; sndPlay();
+  let over = false;
+  const done = () => { if (over) return; over = true; document.body.style.overflow = ''; sndFade(); endIntro(); };
   iVid.addEventListener('ended', done);
   iVid.addEventListener('timeupdate', () => { if (iVid.currentTime > 6.6) done(); });
   $('#skip').addEventListener('click', done);
