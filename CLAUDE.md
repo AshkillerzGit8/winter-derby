@@ -64,18 +64,18 @@ Rules:
 Spelling variants Ash may use: Pratyaksh → `pratyakssh`, Horase → `horace`, Anurag → `anuraag`, Shravil → `sharvil`, Aditya → `aaditya`.
 If a name doesn't match anyone, **ask**. Don't guess between two players.
 
-### Match ids (kick-offs IST; MD2 and MD3 order is provisional)
+### Match ids (kick-offs IST, all three matchdays confirmed)
 | MD1 · Thu 10 Dec | MD2 · Tue 15 Dec | MD3 · Wed 23 Dec |
 |---|---|---|
-| `md1-1` 9:00 FRU v NPF | `md2-1` 9:00 NPF v FRU | `md3-1` 9:00 FRU v NPF |
-| `md1-2` 9:15 NPF v MMV | `md2-2` 9:15 MMV v NPF | `md3-2` 9:15 NPF v MMV |
-| `md1-3` 9:30 GRC v FRU | `md2-3` 9:30 FRU v GRC | `md3-3` 9:30 GRC v FRU |
-| `md1-4` 9:45 FRU v MMV | `md2-4` 9:45 MMV v FRU | `md3-4` 9:45 FRU v MMV |
-| `md1-5` 10:00 GRC v NPF | `md2-5` 10:00 NPF v GRC | `md3-5` 10:00 GRC v NPF |
-| `md1-6` 10:15 MMV v GRC | `md2-6` 10:15 GRC v MMV | `md3-6` 10:15 MMV v GRC |
+| `md1-1` 9:00 FRU v NPF | `md2-1` 9:00 GRC v MMV | `md3-1` 9:00 FRU v MMV |
+| `md1-2` 9:15 NPF v MMV | `md2-2` 9:15 NPF v GRC | `md3-2` 9:15 MMV v NPF |
+| `md1-3` 9:30 GRC v FRU | `md2-3` 9:30 MMV v FRU | `md3-3` 9:30 GRC v NPF |
+| `md1-4` 9:45 FRU v MMV | `md2-4` 9:45 MMV v NPF | `md3-4` 9:45 MMV v GRC |
+| `md1-5` 10:00 GRC v NPF | `md2-5` 10:00 FRU v GRC | `md3-5` 10:00 NPF v FRU |
+| `md1-6` 10:15 MMV v GRC | `md2-6` 10:15 NPF v FRU | `md3-6` 10:15 GRC v FRU |
 
 If `data/matches.js` differs from this table (Ash may have re-ordered fixtures), **the file wins**.
-When Ash gives the real MD2/MD3 schedule, update `home`, `away` and `kickoff` and remove `provisional`. Keep the ids.
+If Ash changes the schedule, update `home`, `away` and `kickoff`. Keep the ids.
 
 ## Squad changes
 Add or edit players in `data/league.js` → `players`:
