@@ -408,25 +408,35 @@ route();
 const iAud = $('#introAud'), iSnd = $('#introSnd');
 const SND_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
 const SND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>';
-let sndMuted = false, sndDone = false;
+/* after the intro the music fades down to 15% and plays on to the end of the song */
+const SND_BG = .15;
+let sndMuted = false, sndAfter = false;
 const sndSync = () => { const on = !iAud.paused; iSnd.innerHTML = on ? SND_ON + 'Mute' : SND_OFF + 'Sound on'; iSnd.setAttribute('aria-pressed', on); };
-const sndPlay = () => { if (!sndDone) iAud.play().catch(() => {}); };
-function sndFade() {
-  sndDone = true; if (iAud.paused) return;
+const sndPlay = () => iAud.play().catch(() => {});
+const sndStop = () => { iAud.pause(); iSnd.hidden = true; }; // background music is over for this visit
+function sndDuck() {
+  sndAfter = true;
+  if (iAud.paused) return sndStop();
   const v0 = iAud.volume, t0 = performance.now();
-  const step = t => { const k = Math.min(1, (t - t0) / 900); iAud.volume = v0 * (1 - k); k < 1 ? requestAnimationFrame(step) : iAud.pause(); };
+  const step = t => { const k = Math.min(1, (t - t0) / 1500); iAud.volume = v0 + (SND_BG - v0) * k; if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 ['play', 'pause'].forEach(e => iAud.addEventListener(e, sndSync));
-iSnd.addEventListener('click', e => { e.stopPropagation(); sndMuted = !iAud.paused; sndMuted ? iAud.pause() : sndPlay(); });
-intro.addEventListener('pointerdown', e => { if (!sndMuted && iAud.paused && !e.target.closest('button')) sndPlay(); });
+iAud.addEventListener('ended', sndStop);
+iSnd.addEventListener('click', e => {
+  e.stopPropagation(); sndMuted = !iAud.paused;
+  if (sndMuted) return iAud.pause();
+  if (sndAfter) iAud.volume = SND_BG;
+  sndPlay();
+});
+intro.addEventListener('pointerdown', e => { if (!sndAfter && !sndMuted && iAud.paused && !e.target.closest('button')) sndPlay(); });
 sndSync();
 
 if (wantIntro) {
   intro.hidden = false; document.body.style.overflow = 'hidden';
-  iAud.volume = .8; sndPlay();
+  iSnd.hidden = false; iAud.volume = .8; sndPlay();
   let over = false;
-  const done = () => { if (over) return; over = true; document.body.style.overflow = ''; sndFade(); endIntro(); };
+  const done = () => { if (over) return; over = true; document.body.style.overflow = ''; sndDuck(); endIntro(); };
   iVid.addEventListener('ended', done);
   iVid.addEventListener('timeupdate', () => { if (iVid.currentTime > 6.6) done(); });
   $('#skip').addEventListener('click', done);
@@ -440,7 +450,7 @@ if (wantIntro) {
   const ICON = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>' };
   cards.forEach(card => {
     const a = $('audio', card), play = $('.tp-play', card), seek = $('.tp-seek', card), cur = $('.tp-cur', card), name = $('h2', card).textContent;
-    const go = () => { cards.forEach(c => c !== card && $('audio', c).pause()); a.play().catch(() => {}); };
+    const go = () => { sndStop(); cards.forEach(c => c !== card && $('audio', c).pause()); a.play().catch(() => {}); };
     const sync = () => { const on = !a.paused; play.innerHTML = on ? ICON.pause : ICON.play; play.setAttribute('aria-label', (on ? 'Pause ' : 'Play ') + name); card.classList.toggle('playing', on); };
     play.addEventListener('click', () => a.paused ? go() : a.pause());
     $('.tp-back', card).addEventListener('click', () => { a.currentTime = Math.max(0, a.currentTime - 10); });

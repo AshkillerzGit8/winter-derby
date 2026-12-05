@@ -23,9 +23,10 @@
     <source src="assets/video/wd-intro_new.mp4" type="video/mp4">
   </video>
   <audio id="introAud" preload="none" src="assets/audio/winter-carnival-theme.mp3"></audio>
-  <button class="snd" id="introSnd" type="button" aria-pressed="false"></button>
   <button class="skip" id="skip">Skip intro</button>
 </div>
+<!-- Intro music toggle: stays on screen while the music keeps playing after the intro -->
+<button class="snd" id="introSnd" type="button" aria-pressed="false" hidden></button>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="trophy" viewBox="0 0 100 130"><path d="M4 2h30l16 34L66 2h30L64 70l14 46H22l14-46z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M22 120h56v8H22z" fill="currentColor"/></symbol>
