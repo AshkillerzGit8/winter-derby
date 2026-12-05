@@ -66,7 +66,7 @@ textarea{width:100%;min-height:240px;font:13px/1.4 ui-monospace,Consolas,monospa
     <summary>GitHub publishing settings</summary>
     <p class="help">Publish writes <code>data/matches.js</code> straight to your repository, and GitHub Pages rebuilds the site in about a minute. Make a fine-grained personal access token on GitHub (Settings → Developer settings → Fine-grained tokens) with access to this repository only and <b>Contents: Read and write</b>. The token is kept only in this browser. Without a token you can still Download the file and upload it yourself.</p>
     <div class="grid2">
-      <label>Owner (GitHub username)<input id="ghOwner" autocomplete="off" placeholder="ashkillerz"></label>
+      <label>Owner (GitHub username)<input id="ghOwner" autocomplete="off" placeholder="AshkillerzGit8"></label>
       <label>Repository<input id="ghRepo" autocomplete="off" placeholder="winter-derby"></label>
       <label>Branch<input id="ghBranch" autocomplete="off" value="main"></label>
       <label>File path<input id="ghPath" autocomplete="off" value="data/matches.js"></label>
@@ -255,7 +255,9 @@ $('#copy').addEventListener('click', async () => { try { await navigator.clipboa
 $('#reset').addEventListener('click', () => { if (!dirty()) return msg('Nothing to discard.'); if ($('#reset').dataset.arm) { data = JSON.parse(PUB); delete $('#reset').dataset.arm; $('#reset').textContent = 'Discard edits'; render(); msg('Edits discarded.'); } else { $('#reset').dataset.arm = 1; $('#reset').textContent = 'Tap again to discard'; setTimeout(() => { delete $('#reset').dataset.arm; $('#reset').textContent = 'Discard edits'; }, 3000); } });
 
 /* ---- GitHub ---- */
-const gh = ls.get('wd-gh', { owner: '', repo: '', branch: 'main', path: 'data/matches.js', token: '' });
+const GH_DEFAULTS = { owner: 'AshkillerzGit8', repo: 'winter-derby', branch: 'main', path: 'data/matches.js', token: '' };
+const gh = { ...GH_DEFAULTS, ...ls.get('wd-gh', {}) };
+for (const k of ['owner', 'repo', 'branch', 'path']) if (!gh[k]) gh[k] = GH_DEFAULTS[k];
 ['owner', 'repo', 'branch', 'path', 'token'].forEach(k => $('#gh' + k[0].toUpperCase() + k.slice(1)).value = gh[k] || '');
 if (!gh.token) $('#ghBox').open = true;
 const readGh = () => { for (const k of ['owner', 'repo', 'branch', 'path', 'token']) gh[k] = $('#gh' + k[0].toUpperCase() + k.slice(1)).value.trim(); ls.set('wd-gh', gh); };
