@@ -383,3 +383,25 @@ h3{font-size:28px}
 .spot{position:relative;isolation:isolate;border-radius:12px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 0 28px rgba(80,242,121,.16)}
 .spot::after{content:"";position:absolute;inset:0;background:var(--neon);mix-blend-mode:color;pointer-events:none}
 .spot iframe{display:block;border:0;border-radius:0!important}
+/* ---------- Winter Wildcard players: label, one-shot ice blast + snow on hover, then a steady 30% ice glow ---------- */
+:root{--ice:#9BE7FF}
+.wtag{font:400 15px/1 "komu-new-c",var(--d);letter-spacing:.08em;color:var(--ice);text-shadow:0 0 12px rgba(155,231,255,.55);white-space:nowrap}
+.pcard .wtag{height:16px;margin:12px 0 6px}
+.pcard.wild .nm{margin-top:0}
+.modal .wtag{font-size:26px;letter-spacing:.06em}
+.wild .frost{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 42%,rgba(155,231,255,.95),rgba(155,231,255,.4) 38%,rgba(155,231,255,.12) 75%);
+  box-shadow:inset 0 0 0 1px var(--ice),inset 0 0 46px rgba(155,231,255,.9)}
+.wild:hover .frost{animation:iceblast .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes iceblast{0%{opacity:0;transform:scale(.55)}22%{opacity:1;transform:scale(1.04)}100%{opacity:.3;transform:none}}
+.box.wild:hover .frost{animation-name:iceblastflat} /* the tab scrolls: no scale, so no scrollbars */
+@keyframes iceblastflat{0%{opacity:0}22%{opacity:1}100%{opacity:.3}}
+.wild .snow{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;--fall:230px}
+.modal .wild .snow,.box.wild .snow{--fall:380px}
+.wild .snow::after{content:"";position:absolute;left:50%;top:42%;width:40px;height:40px;margin:-20px;border-radius:50%;border:2px solid var(--ice);box-shadow:0 0 18px var(--ice),inset 0 0 18px var(--ice);opacity:0}
+.wild:hover .snow::after{animation:icering .75s ease-out forwards}
+@keyframes icering{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(10)}}
+.wild .snow i{position:absolute;left:var(--x);top:-8px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 6px var(--ice);opacity:0}
+.wild:hover .snow i{animation:flake 1.7s ease-in var(--d) forwards}
+@keyframes flake{12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--fall))}}
+@media(prefers-reduced-motion:reduce){.wild:hover .frost{animation:none;opacity:.3}.wild:hover .snow::after,.wild:hover .snow i{animation:none}}

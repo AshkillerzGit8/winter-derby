@@ -56,10 +56,10 @@ Rules:
 | `north-pole-fc` | North Pole FC | NPF |
 
 ### Player ids (pos: G goalkeeper · D defender · M midfielder · A attacker; (C) = captain)
-- **Merry Mavricks:** `vedant` A · `aaditya` M · `rohan` A · `bhailu` D (C) · `horace` G
+- **Merry Mavricks:** `vedant` A · `aaditya` M · `rohan` A · `bhailu` D (C) · `horace` G · `leon` A (wildcard from 11 Dec)
 - **Grinchester City:** `kartikey` D · `pratyakssh` A · `abhishek` M · `ashish` M (C) · `jay` G
 - **Frost United:** `shubh` A · `dipanshu` G (C) · `anuraag` A · `harsh` M · `dhruv` M
-- **North Pole FC:** `chaitanya` A · `neel` M (C) · `shourya` A · `sharvil` M · `laksh` D
+- **North Pole FC:** `chaitanya` A · `neel` M (C) · `shourya` A · `sharvil` M · `laksh` D · `parshv` A (wildcard from 11 Dec) · `sumedh` A (wildcard from 16 Dec)
 
 Spelling variants Ash may use: Pratyaksh → `pratyakssh`, Horase → `horace`, Anurag → `anuraag`, Shravil → `sharvil`, Aditya → `aaditya`.
 If a name doesn't match anyone, **ask**. Don't guess between two players.
@@ -82,6 +82,10 @@ Add or edit players in `data/league.js` → `players`:
 `{ "id": "leon", "name": "Leon", "club": "merry-mavricks", "pos": "A", "element": "snow" }`
 Elements: earth, water, fire, air, snow. Ids are lowercase, with no spaces, and never change once used in a match.
 Captains are set per club (`captain: "<player id>"`).
+
+Timed signings: add `entry: "2026-12-11T00:00:00+05:30"` and the player stays hidden on the site until then
+(page reloads itself if left open). Without `lineups`, they only get appearances for matches after `entry`.
+`wildcard: true` shows the WINTER WILDCARD label and the ice hover effect. Preview a date with `index.html?preview=2026-12-16`.
 
 ## Design rules (if asked to change the look)
 - Dark Winter Derby palette: `#0D090D` ground, `#50F279` neon green, `#38A654` / `#2C733D` greens, `#F2F2F2` text, grey `#8C8C8F` for "DERBY", gold `#F2C84B` for captain and MOTM.
