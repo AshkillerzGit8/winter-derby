@@ -413,3 +413,6 @@ h3{font-size:28px}
 .subm.out i{clip-path:polygon(0 0,100% 0,50% 100%)}
 .modal h2 .subm{font-size:20px;margin-left:0}
 .modal h2 .subm i{width:16px;height:14px}
+em.subm img.screst{width:16px;height:16px;margin-left:2px}
+.modal h2 em.subm img.screst{width:24px;height:24px}
+.modal .subsched{margin:-6px 0 16px;color:var(--mute)}

@@ -161,7 +161,9 @@ function renderList() {
 }
 
 const opt = (list, v, blank) => (blank ? `<option value="">${blank}</option>` : '') + list.map(([val, t]) => `<option value="${esc(val)}" ${val === v ? 'selected' : ''}>${esc(t)}</option>`).join('');
-const pl = id => squad(id).map(p => [p.id, p.name]);
+// players for a club in the selected match: its squad plus anyone subbing in for it that matchday (data/league.js subs)
+const pl = id => { const md = data.find(x => x.id === sel)?.md, inn = (L.subs || []).filter(s => s.md === md && L.players.find(p => p.id === s.out)?.club === id).map(s => s.in);
+  return [...squad(id), ...L.players.filter(p => inn.includes(p.id) && p.club !== id)].map(p => [p.id, p.name]); };
 
 function renderEditor() {
   const m = data.find(x => x.id === sel), H = CLUB[m.home], A = CLUB[m.away];

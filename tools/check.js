@@ -11,6 +11,13 @@ for (const f of ['data/league.js', 'data/matches.js']) {
 const L = ctx.window.WD_LEAGUE, M = ctx.window.WD_MATCHES, errs = [];
 const clubs = new Set(L.clubs.map(c => c.id)), players = Object.fromEntries(L.players.map(p => [p.id, p]));
 const ids = new Set();
+const subs = L.subs || [], mds = new Set(L.season.matchdays.map(d => d.id));
+for (const s of subs) {
+  if (!mds.has(s.md)) errs.push(`sub ${s.in}/${s.out}: unknown matchday ${s.md}`);
+  if (!players[s.in] || !players[s.out] || s.in === s.out) errs.push(`sub MD${s.md}: bad in/out ${s.in}/${s.out}`);
+}
+// the club a player plays for in a matchday: the replaced player's club when subbing in (data/league.js subs)
+const clubAt = (pid, md) => { const s = subs.find(x => x.md === md && x.in === pid); return s ? players[s.out]?.club : players[pid]?.club; };
 for (const p of L.players) {
   if (!clubs.has(p.club)) errs.push(`player ${p.id}: unknown club ${p.club}`);
   if (!'GDMA'.includes(p.pos) || p.pos.length !== 1) errs.push(`player ${p.id}: pos must be G, D, M or A`);
@@ -29,20 +36,20 @@ for (const m of M) {
     const p = players[g.player];
     if (!p) { errs.push(`${t}: unknown scorer ${g.player}`); continue; }
     if (!['home', 'away'].includes(g.team)) errs.push(`${t}: goal team must be home or away`);
-    if (!g.og && p.club !== side(g.team)) errs.push(`${t}: ${g.player} does not play for ${side(g.team)}`);
-    if (g.og && p.club !== other(g.team)) errs.push(`${t}: own goal by ${g.player} must be from ${other(g.team)}`);
-    if (g.assist && (!players[g.assist] || players[g.assist].club !== side(g.team) || g.assist === g.player)) errs.push(`${t}: bad assist ${g.assist}`);
+    if (!g.og && clubAt(g.player, m.md) !== side(g.team)) errs.push(`${t}: ${g.player} does not play for ${side(g.team)}`);
+    if (g.og && clubAt(g.player, m.md) !== other(g.team)) errs.push(`${t}: own goal by ${g.player} must be from ${other(g.team)}`);
+    if (g.assist && (!players[g.assist] || clubAt(g.assist, m.md) !== side(g.team) || g.assist === g.player)) errs.push(`${t}: bad assist ${g.assist}`);
   }
   if ((m.goals || []).length && m.score) {
     const h = m.goals.filter(g => g.team === 'home').length, a = m.goals.filter(g => g.team === 'away').length;
     if (h !== m.score.home || a !== m.score.away) errs.push(`${t}: score ${m.score.home}-${m.score.away} but goals list says ${h}-${a}`);
   }
   for (const c of m.cards || []) {
-    if (!players[c.player] || ![m.home, m.away].includes(players[c.player].club)) errs.push(`${t}: bad card player ${c.player}`);
+    if (!players[c.player] || ![m.home, m.away].includes(clubAt(c.player, m.md))) errs.push(`${t}: bad card player ${c.player}`);
     if (!['Y', 'R'].includes(c.type)) errs.push(`${t}: card type must be Y or R`);
   }
-  if (m.motm && (!players[m.motm] || ![m.home, m.away].includes(players[m.motm].club))) errs.push(`${t}: bad motm ${m.motm}`);
-  for (const s of ['home', 'away']) if (m.gk?.[s] && players[m.gk[s]]?.club !== side(s)) errs.push(`${t}: bad ${s} gk`);
+  if (m.motm && (!players[m.motm] || ![m.home, m.away].includes(clubAt(m.motm, m.md)))) errs.push(`${t}: bad motm ${m.motm}`);
+  for (const s of ['home', 'away']) if (m.gk?.[s] && clubAt(m.gk[s], m.md) !== side(s)) errs.push(`${t}: bad ${s} gk`);
 }
 if (errs.length) { console.error('✗ ' + errs.length + ' problem(s):\n  ' + errs.join('\n  ')); process.exit(1); }
 const done = M.filter(m => m.status === 'finished').length;

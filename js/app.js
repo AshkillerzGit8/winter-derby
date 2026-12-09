@@ -14,11 +14,15 @@ const store = { get(k) { try { return sessionStorage.getItem(k) } catch { return
    Preview a later date with ?preview=2026-12-16 in the URL (before the #). */
 const NOW = Date.parse(new URLSearchParams(location.search).get('preview') || '') || Date.now();
 const joinedBy = (p, t) => !p.entry || Date.parse(p.entry) <= t;
-/* Substitutions: subbed "in" (SUB + green arrow up) or "out" (red arrow down), shown until subUntil. */
-const subActive = p => p.subbed && (!p.subUntil || NOW < Date.parse(p.subUntil));
-const subMark = p => !subActive(p) ? '' : p.subbed === 'out' ? '<em class="subm out" title="Subbed out"><i></i></em>' : '<em class="subm" title="Substitute">SUB<i></i></em>';
-const inSquadAt = (p, t) => joinedBy(p, t) && !(p.subUntil && (p.subbed === 'out' ? t < Date.parse(p.subUntil) : p.subbed === 'in' && t >= Date.parse(p.subUntil)));
-const nextEntry = Math.min(...L.players.flatMap(p => [Date.parse(p.entry || ''), Date.parse(p.subUntil || '')]).filter(t => t > NOW));
+/* Substitutions by matchday (L.subs). Marks show from the day after the previous matchday
+   until midnight at the end of the day after this one (IST). */
+const ALL = Object.fromEntries(L.players.map(p => [p.id, p]));
+const SUBS = L.subs || [], SUB_IN = new Set(SUBS.map(s => s.in)), DAY = 864e5;
+const mdT = n => Date.parse((L.season.matchdays.find(d => d.id === n)?.date || '') + 'T00:00:00+05:30');
+const subWin = n => { const i = L.season.matchdays.findIndex(d => d.id === n), prev = L.season.matchdays[i - 1]; return [prev ? mdT(prev.id) + DAY : -Infinity, mdT(n) + 2 * DAY]; };
+const subNow = SUBS.filter(s => { const [a, b] = subWin(s.md); return NOW >= a && NOW < b; });
+const clubAt = (pid, md) => { const s = SUBS.find(x => x.md === md && x.in === pid); return s ? ALL[s.out]?.club : ALL[pid]?.club; };
+const nextEntry = Math.min(...[...L.players.map(p => Date.parse(p.entry || '')), ...SUBS.flatMap(s => subWin(s.md))].filter(t => t > NOW));
 L.players = L.players.filter(p => joinedBy(p, NOW));
 if (nextEntry - NOW < 864e5) setTimeout(() => location.reload(), nextEntry - NOW + 1000); // page left open: show them on time
 const FLAKES = '<span class="snow" aria-hidden="true">' + Array.from({ length: 10 }, (_, i) => `<i style="--x:${6 + i * 9.5}%;--d:${(i * 37) % 260}ms;--s:${3 + (i * 5) % 4}px;--dx:${(i % 2 ? 1 : -1) * (6 + i % 3 * 5)}px"></i>`).join('') + '</span>';
@@ -31,6 +35,15 @@ const TZ = 'Asia/Kolkata';
 const fTime = iso => new Date(iso).toLocaleTimeString('en-IN', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true }).replace(' ', ' ').toUpperCase();
 const fDay = iso => new Date(iso).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' });
 const crest = (id, cls = 'crest', size) => `<img class="${cls}" src="${esc(CLUB[id]?.crest)}" alt="${esc(CLUB[id]?.name)}"${size ? ` width="${size}" height="${size}"` : ''} loading="lazy">`;
+/* default lineup: squad minus anyone subbed out that matchday, plus the subs coming in */
+const lineupFor = (cid, m) => { const t = Date.parse(m.kickoff), today = SUBS.filter(s => s.md === m.md);
+  return L.players.filter(p => joinedBy(p, t) && (SUB_IN.has(p.id) ? today.some(s => s.in === p.id) && clubAt(p.id, m.md) === cid : p.club === cid && !today.some(s => s.out === p.id))).map(p => p.id); };
+const subMark = p => {
+  const i = subNow.filter(s => s.in === p.id).sort((a, b) => b.md - a.md)[0];
+  if (i) { const cid = ALL[i.out]?.club; return `<em class="subm" title="Sub on MD${i.md} for ${esc(CLUB[cid]?.name)}">SUB<i></i>${cid !== p.club ? crest(cid, 'screst') : ''}</em>`; }
+  const o = subNow.find(s => s.out === p.id);
+  return o ? `<em class="subm out" title="Sits out MD${o.md}"><i></i></em>` : '';
+};
 const pname = id => esc(PLAYER[id]?.name || id || '');
 const mdInfo = n => L.season.matchdays.find(d => d.id === n) || { label: 'Matchday ' + n, day: '' };
 
@@ -66,8 +79,9 @@ function playerStats() {
   for (const m of M.filter(isFin)) {
     for (const side of ['home', 'away']) {
       const cid = m[side], opp = side === 'home' ? 'away' : 'home';
-      const lineup = m.lineups?.[side] || squad(cid).filter(p => inSquadAt(p, Date.parse(m.kickoff))).map(p => p.id);
-      const gk = m.gk?.[side] || squad(cid).find(p => p.pos === 'G')?.id;
+      const lineup = m.lineups?.[side] || lineupFor(cid, m);
+      const sk = squad(cid).find(p => p.pos === 'G')?.id;
+      const gk = m.gk?.[side] || (SUBS.find(s => s.md === m.md && s.out === sk)?.in ?? sk);
       for (const pid of lineup) {
         const s = S[pid]; if (!s) continue;
         s.apps++;
@@ -99,7 +113,7 @@ function clubStats() {
       const f = +m.score[side], a = +m.score[opp];
       if (a === 0) cs++; if (f === 0) fts++;
       if (f > a && (!big || f - a > big.mg || (f - a === big.mg && f > big.f))) big = { mg: f - a, f, a, vs: m[opp] };
-      for (const k of m.cards || []) if (PLAYER[k.player]?.club === c.id) k.type === 'R' ? red++ : y++;
+      for (const k of m.cards || []) if (clubAt(k.player, m.md) === c.id) k.type === 'R' ? red++ : y++;
     }
     return { id: c.id, ...r, cs, fts, big, y, red, avg: r.P ? r.GF / r.P : 0 };
   });
@@ -322,7 +336,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.con
 function matchModal(id) {
   const m = M.find(x => x.id === id); if (!m) return;
   const fin = isFin(m) || (isLive(m) && m.score);
-  const ev = [...(m.goals || []).map(g => ({ ...g, k: 'g' })), ...(m.cards || []).map(c => ({ ...c, k: 'c', team: PLAYER[c.player]?.club === m.home ? 'home' : 'away' }))].sort((a, b) => (a.min || 99) - (b.min || 99));
+  const ev = [...(m.goals || []).map(g => ({ ...g, k: 'g' })), ...(m.cards || []).map(c => ({ ...c, k: 'c', team: clubAt(c.player, m.md) === m.home ? 'home' : 'away' }))].sort((a, b) => (a.min || 99) - (b.min || 99));
   const line = e => e.k === 'g' ? `⚽ ${pname(e.player)}${e.og ? ' (OG)' : ''}${e.assist ? `<small>Assist: ${pname(e.assist)}</small>` : ''}` : `<span class="card-${e.type === 'R' ? 'r' : 'y'}"></span>${pname(e.player)}`;
   openModal(`<p class="kicker"><i class="dot"></i>${esc(mdInfo(m.md).label)} · ${esc(fDay(m.kickoff))} · ${esc(fTime(m.kickoff))} IST</p>
     <div class="score-hd"><a href="#club-${esc(m.home)}">${crest(m.home)}<b>${esc(CLUB[m.home].name)}</b></a><div class="sc ${fin ? '' : 'pre'}">${fin ? `${esc(m.score.home)}–${esc(m.score.away)}` : 'VS'}</div><a href="#club-${esc(m.away)}">${crest(m.away)}<b>${esc(CLUB[m.away].name)}</b></a></div>
@@ -333,7 +347,10 @@ function matchModal(id) {
 function playerModal(id) {
   const p = PLAYER[id]; if (!p) return;
   const s = PS[id], c = CLUB[p.club], el = L.elements[p.element];
+  const sched = SUBS.filter(x => PLAYER[x.in] && PLAYER[x.out] && (x.in === id || (x.out === id && !SUBS.some(y => y.md === x.md && y.in === id)))).sort((a, b) => a.md - b.md)
+    .map(x => x.in === id ? `MD${x.md}: in for ${pname(x.out)}${ALL[x.out].club !== p.club ? ' (' + esc(CLUB[ALL[x.out].club].name) + ')' : ''}` : `MD${x.md}: out, ${pname(x.in)} in`);
   openModal(`${p.wildcard ? '<span class="frost" aria-hidden="true"></span>' + FLAKES : ''}<div style="display:flex;gap:18px;align-items:center;margin-bottom:18px">${crest(p.club, 'crest', 84)}<div><p class="kicker" style="margin:0">${esc(L.positions[p.pos])} · <span style="color:${esc(el.color === '#8A8F96' ? '#C9CDD2' : el.color)}">${esc(el.label)}</span></p><h2 style="font-size:52px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px">${esc(p.name)}${c.captain === id ? ' <span class="tag" style="font-size:14px;vertical-align:middle">CAPTAIN</span>' : ''}${subMark(p)}${p.wildcard ? '<span class="wtag">WINTER WILDCARD</span>' : ''}</h2><a class="more" href="#club-${esc(p.club)}">${esc(c.name)}</a></div></div>
+    ${sched.length ? `<p class="kicker subsched">Substitutions · ${sched.join(' · ')}</p>` : ''}
     <div class="tiles">${[['Apps', s.apps], ['Goals', s.goals, 1], ['Assists', s.assists, 1], ['G + A', s.goals + s.assists], ['Clean sheets', s.cs], ['MOTM', s.motm], ['Yellow', s.y], ['Red', s.r]].map(([l, v, hi]) => `<div class="tile${hi ? ' hi' : ''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
     <h3 style="margin:22px 0 8px">Match log</h3>
     ${s.log.length ? `<div class="scroll"><table class="tbl"><thead><tr><th class="l">Match</th><th>Res</th><th>G</th><th>A</th></tr></thead><tbody>${s.log.map(l => { const opp = l.side === 'home' ? l.m.away : l.m.home, f = l.m.score[l.side], a = l.m.score[l.side === 'home' ? 'away' : 'home']; return `<tr><td class="l"><span class="club" style="font-size:18px">${crest(opp)}v ${esc(CLUB[opp].short)} <small style="color:var(--dim);font:500 13px var(--c)">MD${l.m.md}</small></span></td><td>${f}–${a}</td><td>${l.g}</td><td>${l.a}${l.motm ? ' ★' : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty">No matches played yet.</div>'}`, !!p.wildcard);
