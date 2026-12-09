@@ -56,7 +56,7 @@ Rules:
 | `north-pole-fc` | North Pole FC | NPF |
 
 ### Player ids (pos: G goalkeeper · D defender · M midfielder · A attacker; (C) = captain)
-- **Merry Mavricks:** `vedant` A · `neel` M (C) · `rohan` A · `bhailu` D · `horace` G · `leon` A (wildcard from 11 Dec)
+- **Merry Mavricks:** `vedant` A (subbed out to 11 Dec) · `neel` M (C) · `rohan` A · `bhailu` D · `horace` G · `nihar` A (sub to 11 Dec) · `leon` A (wildcard from 11 Dec)
 - **Grinchester City:** `kartikey` D · `pratyakssh` A · `abhishek` M · `ashish` M (C) · `jay` G
 - **Frost United:** `shubh` A · `dipanshu` G (C) · `anuraag` A · `harsh` M · `dhruv` M
 - **North Pole FC:** `chaitanya` A · `aaditya` M (C) · `shourya` A · `sharvil` M · `laksh` D · `parshv` A (wildcard from 11 Dec) · `sumedh` A (wildcard from 16 Dec)
@@ -85,7 +85,12 @@ Captains are set per club (`captain: "<player id>"`).
 
 Timed signings: add `entry: "2026-12-11T00:00:00+05:30"` and the player stays hidden on the site until then
 (page reloads itself if left open). Without `lineups`, they only get appearances for matches after `entry`.
-`wildcard: true` shows the WINTER WILDCARD label and the ice hover effect. Preview a date with `index.html?preview=2026-12-16`.
+`wildcard: true` shows the WINTER WILDCARD label and the ice hover effect.
+
+Substitutions (a player replaced for 1 or 2 sessions): on the player coming in add `subbed: "in"` (SUB + green triangle up),
+on the player going out add `subbed: "out"` (red triangle down), and give both `subUntil: "<ISO time>"` when the marks should go.
+Without `subUntil` the mark stays (the wildcards Leon, Parshv and Sumedh have `subbed: "in"` with no end).
+Without `lineups`, the player subbed out gets no appearances before `subUntil`, and the one subbed in gets none from `subUntil` on. Preview a date with `index.html?preview=2026-12-16`.
 
 ## Design rules (if asked to change the look)
 - Dark Winter Derby palette: `#0D090D` ground, `#50F279` neon green, `#38A654` / `#2C733D` greens, `#F2F2F2` text, grey `#8C8C8F` for "DERBY", gold `#F2C84B` for captain and MOTM.

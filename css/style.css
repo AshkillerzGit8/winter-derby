@@ -406,3 +406,10 @@ h3{font-size:28px}
 .wild:hover .snow i{animation:flake 1.7s ease-in var(--d) forwards}
 @keyframes flake{12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--fall))}}
 @media(prefers-reduced-motion:reduce){.wild:hover .frost{animation:none;opacity:.3}.wild:hover .snow::after,.wild:hover .snow i{animation:none}}
+/* substitution mark: SUB + green triangle up, red triangle down for the player replaced */
+.subm{display:inline-flex;align-items:center;gap:4px;align-self:center;font:normal 700 13px/1 var(--c);letter-spacing:.08em;color:var(--neon);text-shadow:0 0 10px rgba(80,242,121,.45);white-space:nowrap;margin-left:6px;vertical-align:middle}
+.subm i{display:block;width:11px;height:10px;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.subm.out{color:#FF4B4B;text-shadow:none;filter:drop-shadow(0 0 6px rgba(255,75,75,.5))}
+.subm.out i{clip-path:polygon(0 0,100% 0,50% 100%)}
+.modal h2 .subm{font-size:20px;margin-left:0}
+.modal h2 .subm i{width:16px;height:14px}

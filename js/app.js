@@ -14,7 +14,11 @@ const store = { get(k) { try { return sessionStorage.getItem(k) } catch { return
    Preview a later date with ?preview=2026-12-16 in the URL (before the #). */
 const NOW = Date.parse(new URLSearchParams(location.search).get('preview') || '') || Date.now();
 const joinedBy = (p, t) => !p.entry || Date.parse(p.entry) <= t;
-const nextEntry = Math.min(...L.players.map(p => Date.parse(p.entry || '')).filter(t => t > NOW));
+/* Substitutions: subbed "in" (SUB + green arrow up) or "out" (red arrow down), shown until subUntil. */
+const subActive = p => p.subbed && (!p.subUntil || NOW < Date.parse(p.subUntil));
+const subMark = p => !subActive(p) ? '' : p.subbed === 'out' ? '<em class="subm out" title="Subbed out"><i></i></em>' : '<em class="subm" title="Substitute">SUB<i></i></em>';
+const inSquadAt = (p, t) => joinedBy(p, t) && !(p.subUntil && (p.subbed === 'out' ? t < Date.parse(p.subUntil) : p.subbed === 'in' && t >= Date.parse(p.subUntil)));
+const nextEntry = Math.min(...L.players.flatMap(p => [Date.parse(p.entry || ''), Date.parse(p.subUntil || '')]).filter(t => t > NOW));
 L.players = L.players.filter(p => joinedBy(p, NOW));
 if (nextEntry - NOW < 864e5) setTimeout(() => location.reload(), nextEntry - NOW + 1000); // page left open: show them on time
 const FLAKES = '<span class="snow" aria-hidden="true">' + Array.from({ length: 10 }, (_, i) => `<i style="--x:${6 + i * 9.5}%;--d:${(i * 37) % 260}ms;--s:${3 + (i * 5) % 4}px;--dx:${(i % 2 ? 1 : -1) * (6 + i % 3 * 5)}px"></i>`).join('') + '</span>';
@@ -62,7 +66,7 @@ function playerStats() {
   for (const m of M.filter(isFin)) {
     for (const side of ['home', 'away']) {
       const cid = m[side], opp = side === 'home' ? 'away' : 'home';
-      const lineup = m.lineups?.[side] || squad(cid).filter(p => joinedBy(p, Date.parse(m.kickoff))).map(p => p.id);
+      const lineup = m.lineups?.[side] || squad(cid).filter(p => inSquadAt(p, Date.parse(m.kickoff))).map(p => p.id);
       const gk = m.gk?.[side] || squad(cid).find(p => p.pos === 'G')?.id;
       for (const pid of lineup) {
         const s = S[pid]; if (!s) continue;
@@ -142,11 +146,11 @@ function board(title, unit, items, opts = {}) {
   const lead = top[0];
   const rows = top.slice(1, opts.n || 6);
   return `<div class="glass board sweep rv"><h3>${esc(title)}<small>${esc(unit)}</small></h3>
-    <div class="leader">${crest(lead.club)}<div class="who"><b>${esc(lead.name)}</b><span>${esc(lead.sub)}</span></div><div class="v">${esc(fmt(lead.v))}</div></div>
-    ${rows.map(x => `<div class="lrow"><span class="r">${x.rk}</span>${crest(x.club)}<span>${esc(x.name)}</span><span class="v">${esc(fmt(x.v))}</span><div class="bar"><i data-w="${(x.v / max * 100).toFixed(1)}"></i></div></div>`).join('')}</div>`;
+    <div class="leader">${crest(lead.club)}<div class="who"><b>${esc(lead.name)}${lead.mark || ''}</b><span>${esc(lead.sub)}</span></div><div class="v">${esc(fmt(lead.v))}</div></div>
+    ${rows.map(x => `<div class="lrow"><span class="r">${x.rk}</span>${crest(x.club)}<span>${esc(x.name)}${x.mark || ''}</span><span class="v">${esc(fmt(x.v))}</span><div class="bar"><i data-w="${(x.v / max * 100).toFixed(1)}"></i></div></div>`).join('')}</div>`;
 }
 
-const playerItems = () => L.players.map(p => ({ ...p, ...PS[p.id], club: p.club, name: p.name, sub: CLUB[p.club].name }));
+const playerItems = () => L.players.map(p => ({ ...p, ...PS[p.id], club: p.club, name: p.name, sub: CLUB[p.club].name, mark: subMark(p) }));
 const clubItems = () => CS.map(c => ({ ...c, club: c.id, name: CLUB[c.id].name, sub: `${c.P} played` }));
 
 function clubCard(c, i = 0) {
@@ -159,7 +163,7 @@ function playerCard(p) {
   const s = PS[p.id], c = CLUB[p.club], el = L.elements[p.element] || L.elements.snow;
   return `<article class="glass pcard sweep rv${p.wildcard ? ' wild' : ''}" data-p="${esc(p.id)}" tabindex="0" role="button" style="--pc:${esc(c.colors.primary)}"><span class="bgc"></span><img class="crestbg" src="${esc(c.crest)}" alt="" loading="lazy">${p.wildcard ? '<span class="frost" aria-hidden="true"></span>' + FLAKES : ''}
     <div class="hd"><div class="pos">${esc(p.pos === 'A' ? 'ATT' : p.pos === 'M' ? 'MID' : p.pos === 'D' ? 'DEF' : 'GK')}<small>${esc(L.positions[p.pos])}</small></div><span class="el" style="background:${esc(el.color)}" title="${esc(el.label)}"><svg><use href="#el-${esc(p.element)}"/></svg></span></div>
-    ${p.wildcard ? '<div class="wtag">WINTER WILDCARD</div>' : ''}<div class="nm">${esc(p.name)}${c.captain === p.id ? '<span class="cap">C</span>' : ''}</div>
+    ${p.wildcard ? '<div class="wtag">WINTER WILDCARD</div>' : ''}<div class="nm">${esc(p.name)}${c.captain === p.id ? '<span class="cap">C</span>' : ''}${subMark(p)}</div>
     <div class="cl">${crest(p.club)}${esc(c.name)}</div>
     <div class="st"><div><b>${s.apps}</b><span>APP</span></div><div><b>${s.goals}</b><span>GLS</span></div><div><b>${p.pos === 'G' ? s.cs : s.assists}</b><span>${p.pos === 'G' ? 'CS' : 'AST'}</span></div><div><b>${s.motm}</b><span>MOTM</span></div></div></article>`;
 }
@@ -263,7 +267,7 @@ function renderClub(id) {
     <div>
       <div class="glass panel rv" style="margin-bottom:20px"><h3>${esc(c.name)}</h3><p class="lead" style="margin:0">${esc(c.about)}</p>${c.quote ? `<blockquote class="cquote">“${esc(c.quote)}”<cite>${esc(c.quoteBy)}</cite></blockquote>` : ''}</div>
       <div class="glass panel rv"><h3>Squad</h3><div class="scroll"><table class="tbl"><thead><tr><th class="l">Player</th><th class="l">Pos</th><th>App</th><th>G</th><th>A</th><th class="hide-s">CS</th><th class="hide-s">MOTM</th></tr></thead><tbody>
-      ${sq.map(p => { const st = PS[p.id], el = L.elements[p.element]; return `<tr data-p="${esc(p.id)}" style="cursor:pointer"><td class="l"><span class="club" style="font-size:20px"><span class="el" style="background:${esc(el.color)}" title="${esc(el.label)}"><svg><use href="#el-${esc(p.element)}"/></svg></span>${esc(p.name)}${c.captain === p.id ? ' <span class="tag" style="font-size:11px">C</span>' : ''}</span></td><td class="l" style="color:var(--mute)">${esc(L.positions[p.pos])}</td><td>${st.apps}</td><td>${st.goals}</td><td>${st.assists}</td><td class="hide-s">${st.cs}</td><td class="hide-s">${st.motm}</td></tr>`; }).join('')}
+      ${sq.map(p => { const st = PS[p.id], el = L.elements[p.element]; return `<tr data-p="${esc(p.id)}" style="cursor:pointer"><td class="l"><span class="club" style="font-size:20px"><span class="el" style="background:${esc(el.color)}" title="${esc(el.label)}"><svg><use href="#el-${esc(p.element)}"/></svg></span>${esc(p.name)}${c.captain === p.id ? ' <span class="tag" style="font-size:11px">C</span>' : ''}${subMark(p)}</span></td><td class="l" style="color:var(--mute)">${esc(L.positions[p.pos])}</td><td>${st.apps}</td><td>${st.goals}</td><td>${st.assists}</td><td class="hide-s">${st.cs}</td><td class="hide-s">${st.motm}</td></tr>`; }).join('')}
       </tbody></table></div></div>
     </div>
     <div class="glass panel rv"><h3>Club stats</h3><div class="tiles">
@@ -329,7 +333,7 @@ function matchModal(id) {
 function playerModal(id) {
   const p = PLAYER[id]; if (!p) return;
   const s = PS[id], c = CLUB[p.club], el = L.elements[p.element];
-  openModal(`${p.wildcard ? '<span class="frost" aria-hidden="true"></span>' + FLAKES : ''}<div style="display:flex;gap:18px;align-items:center;margin-bottom:18px">${crest(p.club, 'crest', 84)}<div><p class="kicker" style="margin:0">${esc(L.positions[p.pos])} · <span style="color:${esc(el.color === '#8A8F96' ? '#C9CDD2' : el.color)}">${esc(el.label)}</span></p><h2 style="font-size:52px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px">${esc(p.name)}${c.captain === id ? ' <span class="tag" style="font-size:14px;vertical-align:middle">CAPTAIN</span>' : ''}${p.wildcard ? '<span class="wtag">WINTER WILDCARD</span>' : ''}</h2><a class="more" href="#club-${esc(p.club)}">${esc(c.name)}</a></div></div>
+  openModal(`${p.wildcard ? '<span class="frost" aria-hidden="true"></span>' + FLAKES : ''}<div style="display:flex;gap:18px;align-items:center;margin-bottom:18px">${crest(p.club, 'crest', 84)}<div><p class="kicker" style="margin:0">${esc(L.positions[p.pos])} · <span style="color:${esc(el.color === '#8A8F96' ? '#C9CDD2' : el.color)}">${esc(el.label)}</span></p><h2 style="font-size:52px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px">${esc(p.name)}${c.captain === id ? ' <span class="tag" style="font-size:14px;vertical-align:middle">CAPTAIN</span>' : ''}${subMark(p)}${p.wildcard ? '<span class="wtag">WINTER WILDCARD</span>' : ''}</h2><a class="more" href="#club-${esc(p.club)}">${esc(c.name)}</a></div></div>
     <div class="tiles">${[['Apps', s.apps], ['Goals', s.goals, 1], ['Assists', s.assists, 1], ['G + A', s.goals + s.assists], ['Clean sheets', s.cs], ['MOTM', s.motm], ['Yellow', s.y], ['Red', s.r]].map(([l, v, hi]) => `<div class="tile${hi ? ' hi' : ''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
     <h3 style="margin:22px 0 8px">Match log</h3>
     ${s.log.length ? `<div class="scroll"><table class="tbl"><thead><tr><th class="l">Match</th><th>Res</th><th>G</th><th>A</th></tr></thead><tbody>${s.log.map(l => { const opp = l.side === 'home' ? l.m.away : l.m.home, f = l.m.score[l.side], a = l.m.score[l.side === 'home' ? 'away' : 'home']; return `<tr><td class="l"><span class="club" style="font-size:18px">${crest(opp)}v ${esc(CLUB[opp].short)} <small style="color:var(--dim);font:500 13px var(--c)">MD${l.m.md}</small></span></td><td>${f}–${a}</td><td>${l.g}</td><td>${l.a}${l.motm ? ' ★' : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty">No matches played yet.</div>'}`, !!p.wildcard);

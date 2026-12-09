@@ -77,13 +77,17 @@ window.WD_LEAGUE = {
     }
   ],
 
-  /* pos: G goalkeeper · D defender · M midfielder · A attacker */
+  /* pos: G goalkeeper · D defender · M midfielder · A attacker
+     Substitutions: subbed: "in" shows SUB + green up arrow, subbed: "out" a red down arrow, until `subUntil` (IST).
+     With no subUntil the mark stays. A player subbed out gets no default appearances before subUntil,
+     and one subbed in gets none from subUntil on (use `lineups` in a match to override). */
   players: [
-    { id: "vedant",     name: "Vedant",     club: "merry-mavricks",   pos: "A", element: "earth" },
+    { id: "vedant",     name: "Vedant",     club: "merry-mavricks",   pos: "A", element: "earth", subbed: "out", subUntil: "2026-12-12T00:00:00+05:30" },
     { id: "aaditya",    name: "Aaditya",    club: "north-pole-fc",    pos: "M", element: "water" },
     { id: "rohan",      name: "Rohan",      club: "merry-mavricks",   pos: "A", element: "snow"  },
     { id: "bhailu",     name: "Bhailu",     club: "merry-mavricks",   pos: "D", element: "earth" },
     { id: "horace",     name: "Horace",     club: "merry-mavricks",   pos: "G", element: "air"   },
+    { id: "nihar",      name: "Nihar",      club: "merry-mavricks",   pos: "A", element: "water", subbed: "in", subUntil: "2026-12-12T00:00:00+05:30" },
 
     { id: "kartikey",   name: "Kartikey",   club: "grinchester-city", pos: "D", element: "air"   },
     { id: "pratyakssh", name: "Pratyakssh", club: "grinchester-city", pos: "A", element: "earth" },
@@ -103,10 +107,10 @@ window.WD_LEAGUE = {
     { id: "sharvil",    name: "Sharvil",    club: "north-pole-fc",    pos: "M", element: "air"   },
     { id: "laksh",      name: "Laksh",      club: "north-pole-fc",    pos: "D", element: "fire"  },
 
-    /* Winter Wildcards: hidden on the site until `entry` (IST), then shown with the WINTER WILDCARD label.
+    /* Winter Wildcards: hidden on the site until `entry` (IST), then shown with the WINTER WILDCARD label and the SUB mark.
        They only get default appearances for matches that kick off after their entry. */
-    { id: "leon",       name: "Leon",       club: "merry-mavricks",   pos: "A", element: "snow", wildcard: true, entry: "2026-12-11T00:00:00+05:30" },
-    { id: "parshv",     name: "Parshv",     club: "north-pole-fc",    pos: "A", element: "snow", wildcard: true, entry: "2026-12-11T00:00:00+05:30" },
-    { id: "sumedh",     name: "Sumedh",     club: "north-pole-fc",    pos: "A", element: "fire", wildcard: true, entry: "2026-12-16T00:00:00+05:30" }
+    { id: "leon",       name: "Leon",       club: "merry-mavricks",   pos: "A", element: "snow", wildcard: true, subbed: "in", entry: "2026-12-11T00:00:00+05:30" },
+    { id: "parshv",     name: "Parshv",     club: "north-pole-fc",    pos: "A", element: "snow", wildcard: true, subbed: "in", entry: "2026-12-11T00:00:00+05:30" },
+    { id: "sumedh",     name: "Sumedh",     club: "north-pole-fc",    pos: "A", element: "fire", wildcard: true, subbed: "in", entry: "2026-12-16T00:00:00+05:30" }
   ]
 };
