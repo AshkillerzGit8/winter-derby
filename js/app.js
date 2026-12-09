@@ -347,8 +347,8 @@ function matchModal(id) {
 function playerModal(id) {
   const p = PLAYER[id]; if (!p) return;
   const s = PS[id], c = CLUB[p.club], el = L.elements[p.element];
-  const sched = SUBS.filter(x => PLAYER[x.in] && PLAYER[x.out] && (x.in === id || (x.out === id && !SUBS.some(y => y.md === x.md && y.in === id)))).sort((a, b) => a.md - b.md)
-    .map(x => x.in === id ? `MD${x.md}: in for ${pname(x.out)}${ALL[x.out].club !== p.club ? ' (' + esc(CLUB[ALL[x.out].club].name) + ')' : ''}` : `MD${x.md}: out, ${pname(x.in)} in`);
+  const sched = SUBS.filter(x => (!x.in || PLAYER[x.in]) && PLAYER[x.out] && (x.in === id || (x.out === id && !SUBS.some(y => y.md === x.md && y.in === id)))).sort((a, b) => a.md - b.md)
+    .map(x => x.in === id ? `MD${x.md}: in for ${pname(x.out)}${ALL[x.out].club !== p.club ? ' (' + esc(CLUB[ALL[x.out].club].name) + ')' : ''}` : `MD${x.md}: out${x.in ? ', ' + pname(x.in) + ' in' : ''}`);
   openModal(`${p.wildcard ? '<span class="frost" aria-hidden="true"></span>' + FLAKES : ''}<div style="display:flex;gap:18px;align-items:center;margin-bottom:18px">${crest(p.club, 'crest', 84)}<div><p class="kicker" style="margin:0">${esc(L.positions[p.pos])} · <span style="color:${esc(el.color === '#8A8F96' ? '#C9CDD2' : el.color)}">${esc(el.label)}</span></p><h2 style="font-size:52px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px">${esc(p.name)}${c.captain === id ? ' <span class="tag" style="font-size:14px;vertical-align:middle">CAPTAIN</span>' : ''}${subMark(p)}${p.wildcard ? '<span class="wtag">WINTER WILDCARD</span>' : ''}</h2><a class="more" href="#club-${esc(p.club)}">${esc(c.name)}</a></div></div>
     ${sched.length ? `<p class="kicker subsched">Substitutions · ${sched.join(' · ')}</p>` : ''}
     <div class="tiles">${[['Apps', s.apps], ['Goals', s.goals, 1], ['Assists', s.assists, 1], ['G + A', s.goals + s.assists], ['Clean sheets', s.cs], ['MOTM', s.motm], ['Yellow', s.y], ['Red', s.r]].map(([l, v, hi]) => `<div class="tile${hi ? ' hi' : ''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>

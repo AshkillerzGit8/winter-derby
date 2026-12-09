@@ -14,7 +14,7 @@ const ids = new Set();
 const subs = L.subs || [], mds = new Set(L.season.matchdays.map(d => d.id));
 for (const s of subs) {
   if (!mds.has(s.md)) errs.push(`sub ${s.in}/${s.out}: unknown matchday ${s.md}`);
-  if (!players[s.in] || !players[s.out] || s.in === s.out) errs.push(`sub MD${s.md}: bad in/out ${s.in}/${s.out}`);
+  if ((s.in && !players[s.in]) || !players[s.out] || s.in === s.out) errs.push(`sub MD${s.md}: bad in/out ${s.in}/${s.out}`);
 }
 // the club a player plays for in a matchday: the replaced player's club when subbing in (data/league.js subs)
 const clubAt = (pid, md) => { const s = subs.find(x => x.md === md && x.in === pid); return s ? players[s.out]?.club : players[pid]?.club; };

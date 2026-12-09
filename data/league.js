@@ -113,13 +113,14 @@ window.WD_LEAGUE = {
 
   /* Substitutions by matchday: `in` plays that matchday in place of `out`, for `out`'s club.
      A player listed as `in` anywhere only gets appearances on the matchdays they are listed for.
-     A player listed as `out` sits out that matchday only. Marks (SUB + green triangle up, red triangle down)
+     A player listed as `out` sits out that matchday only (a line with no `in` just sits a player out). Marks (SUB + green triangle up, red triangle down)
      show from the day after the previous matchday until midnight at the end of the day after this one. */
   subs: [
     { md: 1, in: "nihar",  out: "vedant"   },
     { md: 2, in: "leon",   out: "rohan"    },
     { md: 2, in: "parshv", out: "shourya"  },
     { md: 3, in: "parshv", out: "dipanshu" },
-    { md: 3, in: "sumedh", out: "parshv"   }
+    { md: 3, in: "sumedh", out: "parshv"   },
+    { md: 3,               out: "shourya"  }
   ]
 };
