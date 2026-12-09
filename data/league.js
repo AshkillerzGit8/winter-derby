@@ -84,7 +84,7 @@ window.WD_LEAGUE = {
     { id: "rohan",      name: "Rohan",      club: "merry-mavricks",   pos: "A", element: "snow"  },
     { id: "bhailu",     name: "Bhailu",     club: "merry-mavricks",   pos: "D", element: "earth" },
     { id: "horace",     name: "Horace",     club: "merry-mavricks",   pos: "G", element: "air"   },
-    { id: "nihar",      name: "Nihar",      club: "merry-mavricks",   pos: "A", element: "water" },
+    { id: "nihar",      name: "Nihar",      club: "merry-mavricks",   pos: "D", element: "water" },
 
     { id: "kartikey",   name: "Kartikey",   club: "grinchester-city", pos: "D", element: "air"   },
     { id: "pratyakssh", name: "Pratyakssh", club: "grinchester-city", pos: "A", element: "earth" },
@@ -96,13 +96,13 @@ window.WD_LEAGUE = {
     { id: "dipanshu",   name: "Dipanshu",   club: "frost-united",     pos: "G", element: "earth" },
     { id: "anuraag",    name: "Anuraag",    club: "frost-united",     pos: "A", element: "air"   },
     { id: "harsh",      name: "Harsh",      club: "frost-united",     pos: "M", element: "fire"  },
-    { id: "dhruv",      name: "Dhruv",      club: "frost-united",     pos: "M", element: "earth" },
+    { id: "dhruv",      name: "Dhruv",      club: "frost-united",     pos: "D", element: "earth" },
 
     { id: "chaitanya",  name: "Chaitanya",  club: "north-pole-fc",    pos: "A", element: "fire"  },
     { id: "neel",       name: "Neel",       club: "merry-mavricks",   pos: "M", element: "air"   },
     { id: "shourya",    name: "Shourya",    club: "north-pole-fc",    pos: "A", element: "snow"  },
-    { id: "sharvil",    name: "Sharvil",    club: "north-pole-fc",    pos: "M", element: "air"   },
-    { id: "laksh",      name: "Laksh",      club: "north-pole-fc",    pos: "D", element: "fire"  },
+    { id: "sharvil",    name: "Sharvil",    club: "north-pole-fc",    pos: "D", element: "air"   },
+    { id: "laksh",      name: "Laksh",      club: "north-pole-fc",    pos: "G", element: "fire"  },
 
     /* Winter Wildcards: hidden on the site until `entry` (IST), then shown with the WINTER WILDCARD label.
        They only get default appearances for matches that kick off after their entry. */
