@@ -11,7 +11,7 @@ There is no build step and no package.json. Do not add frameworks, bundlers or d
 | `data/league.js` | Clubs, crests, colours, captains, players, positions | Only for squad or club changes |
 | `index.html`, `css/style.css`, `js/app.js` | Site UI. Standings and all stats are worked out from the data files | Only when Ash asks for design or feature changes |
 | `admin.html` | Browser admin that Ash can also use to publish results | Rarely |
-| `tools/check.js` | Data validator | Run it, don't change it |
+| `tools/check.js` | Data validator | Run it. Only change it with a data-format change |
 | `assets/` | Crests (SVG), logo, intro video, fonts, backgrounds | Add files only when asked |
 
 ## Updating results (the main job)
@@ -56,7 +56,7 @@ Rules:
 | `north-pole-fc` | North Pole FC | NPF |
 
 ### Player ids (pos: G goalkeeper · D defender · M midfielder · A attacker; (C) = captain)
-- **Merry Mavricks:** `vedant` A (subbed out to 11 Dec) · `neel` M (C) · `rohan` A · `bhailu` D · `horace` G · `nihar` A (sub to 11 Dec) · `leon` A (wildcard from 11 Dec)
+- **Merry Mavricks:** `vedant` A · `neel` M (C) · `rohan` A · `bhailu` D · `horace` G · `nihar` A (sub) · `leon` A (wildcard from 11 Dec)
 - **Grinchester City:** `kartikey` D · `pratyakssh` A · `abhishek` M · `ashish` M (C) · `jay` G
 - **Frost United:** `shubh` A · `dipanshu` G (C) · `anuraag` A · `harsh` M · `dhruv` M
 - **North Pole FC:** `chaitanya` A · `aaditya` M (C) · `shourya` A · `sharvil` M · `laksh` D · `parshv` A (wildcard from 11 Dec) · `sumedh` A (wildcard from 16 Dec)
@@ -87,10 +87,13 @@ Timed signings: add `entry: "2026-12-11T00:00:00+05:30"` and the player stays hi
 (page reloads itself if left open). Without `lineups`, they only get appearances for matches after `entry`.
 `wildcard: true` shows the WINTER WILDCARD label and the ice hover effect.
 
-Substitutions (a player replaced for 1 or 2 sessions): on the player coming in add `subbed: "in"` (SUB + green triangle up),
-on the player going out add `subbed: "out"` (red triangle down), and give both `subUntil: "<ISO time>"` when the marks should go.
-Without `subUntil` the mark stays (the wildcards Leon, Parshv and Sumedh have `subbed: "in"` with no end).
-Without `lineups`, the player subbed out gets no appearances before `subUntil`, and the one subbed in gets none from `subUntil` on. Preview a date with `index.html?preview=2026-12-16`.
+Substitutions live in `data/league.js` → `subs`, one line per matchday swap: `{ md: 2, in: "leon", out: "rohan" }`.
+`in` plays that matchday for `out`'s club (so Parshv counts for Frost United on MD3 while his club stays North Pole FC).
+A player listed as `in` anywhere only gets appearances on the matchdays they are listed for. `out` sits out that matchday only.
+If the squad goalkeeper is subbed out, the player coming in gets the clean sheet. `lineups` in a match still overrides all of this.
+The site shows SUB + a green triangle on the player coming in and a red triangle on the one going out,
+from the day after the previous matchday until midnight at the end of the day after this one.
+Goals, assists, cards and MOTM by a sub count for the club they played for that matchday (check.js knows this).
 
 ## Design rules (if asked to change the look)
 - Dark Winter Derby palette: `#0D090D` ground, `#50F279` neon green, `#38A654` / `#2C733D` greens, `#F2F2F2` text, grey `#8C8C8F` for "DERBY", gold `#F2C84B` for captain and MOTM.
