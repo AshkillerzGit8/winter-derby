@@ -295,7 +295,7 @@ let pClub = 'all', pPos = 'all', pQ = '';
 function renderPlayers() {
   $('#pClubTabs').innerHTML = `<button data-pc="all" class="${pClub === 'all' ? 'on' : ''}">All</button>` + L.clubs.map(c => `<button data-pc="${esc(c.id)}" class="${pClub === c.id ? 'on' : ''}" title="${esc(c.name)}">${crest(c.id)}<span class="sr">${esc(c.name)}</span></button>`).join('');
   $('#pPosTabs').innerHTML = [['all', 'All'], ['G', 'GK'], ['D', 'DEF'], ['M', 'MID'], ['A', 'ATT']].map(([v, t]) => `<button data-pp="${v}" class="${pPos === v ? 'on' : ''}">${t}</button>`).join('');
-  const list = L.players.filter(p => (pClub === 'all' || p.club === pClub) && (pPos === 'all' || p.pos === pPos) && p.name.toLowerCase().includes(pQ));
+  const list = L.players.filter(p => (pClub === 'all' || p.club === pClub) && (pPos === 'all' || p.pos === pPos) && p.name.toLowerCase().includes(pQ)).sort((a, b) => a.name.localeCompare(b.name));
   $('#playerGrid').innerHTML = list.length ? list.map(playerCard).join('') : '<div class="empty">No players match that search.</div>';
 }
 
