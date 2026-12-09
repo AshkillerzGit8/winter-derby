@@ -37,7 +37,7 @@ window.WD_LEAGUE = {
       short: "MMV",
       crest: "assets/crests/merry-mavricks.svg",
       colors: { primary: "#730000", secondary: "#EAF6AD", deep: "#5A0000" },
-      captain: "bhailu",
+      captain: "neel",
       about: "Merry Mavricks bring the noise. They play loud, play together and never miss a beat.",
       quote: "You can’t win together if you don’t work together.",
       quoteBy: "Nick Saban"
@@ -70,7 +70,7 @@ window.WD_LEAGUE = {
       short: "NPF",
       crest: "assets/crests/north-pole-fc.svg",
       colors: { primary: "#020F59", secondary: "#6AA0F7", deep: "#010833" },
-      captain: "neel",
+      captain: "aaditya",
       about: "North Pole FC always know which way they’re heading: straight to the top.",
       quote: "Set your goals high, and don’t stop till you get there.",
       quoteBy: "Bo Jackson"
@@ -80,7 +80,7 @@ window.WD_LEAGUE = {
   /* pos: G goalkeeper · D defender · M midfielder · A attacker */
   players: [
     { id: "vedant",     name: "Vedant",     club: "merry-mavricks",   pos: "A", element: "earth" },
-    { id: "aaditya",    name: "Aaditya",    club: "merry-mavricks",   pos: "M", element: "water" },
+    { id: "aaditya",    name: "Aaditya",    club: "north-pole-fc",    pos: "M", element: "water" },
     { id: "rohan",      name: "Rohan",      club: "merry-mavricks",   pos: "A", element: "snow"  },
     { id: "bhailu",     name: "Bhailu",     club: "merry-mavricks",   pos: "D", element: "earth" },
     { id: "horace",     name: "Horace",     club: "merry-mavricks",   pos: "G", element: "air"   },
@@ -98,7 +98,7 @@ window.WD_LEAGUE = {
     { id: "dhruv",      name: "Dhruv",      club: "frost-united",     pos: "M", element: "earth" },
 
     { id: "chaitanya",  name: "Chaitanya",  club: "north-pole-fc",    pos: "A", element: "fire"  },
-    { id: "neel",       name: "Neel",       club: "north-pole-fc",    pos: "M", element: "air"   },
+    { id: "neel",       name: "Neel",       club: "merry-mavricks",   pos: "M", element: "air"   },
     { id: "shourya",    name: "Shourya",    club: "north-pole-fc",    pos: "A", element: "snow"  },
     { id: "sharvil",    name: "Sharvil",    club: "north-pole-fc",    pos: "M", element: "air"   },
     { id: "laksh",      name: "Laksh",      club: "north-pole-fc",    pos: "D", element: "fire"  },
