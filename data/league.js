@@ -105,22 +105,18 @@ window.WD_LEAGUE = {
     { id: "laksh",      name: "Laksh",      club: "north-pole-fc",    pos: "G", element: "fire"  },
 
     /* Winter Wildcards: hidden on the site until `entry` (IST), then shown with the WINTER WILDCARD label.
-       `wildcard: "<ISO time>"` instead of true: shown as a normal player until that time, then as a wildcard (Leon plays MD1 for Frost United first).
        They only get default appearances for matches that kick off after their entry. */
-    { id: "leon",       name: "Leon",       club: "merry-mavricks",   pos: "A", element: "snow", wildcard: "2026-12-11T00:00:00+05:30" },
+    { id: "leon",       name: "Leon",       club: "merry-mavricks",   pos: "A", element: "snow", wildcard: true, entry: "2026-12-11T00:00:00+05:30" },
     { id: "parshv",     name: "Parshv",     club: "north-pole-fc",    pos: "A", element: "snow", wildcard: true, entry: "2026-12-11T00:00:00+05:30" },
     { id: "sumedh",     name: "Sumedh",     club: "north-pole-fc",    pos: "A", element: "fire", wildcard: true, entry: "2026-12-16T00:00:00+05:30" }
   ],
 
   /* Substitutions by matchday: `in` plays that matchday in place of `out`, for `out`'s club.
-     A player listed as `in` for their own club is a sub-only player: appearances only on the matchdays they are listed for.
-     A regular listed as `in` for another club (Harsh, MD1) plays for that club that matchday and is back with their own after.
+     A player listed as `in` anywhere only gets appearances on the matchdays they are listed for.
      A player listed as `out` sits out that matchday only (a line with no `in` just sits a player out). Marks (SUB + green triangle up, red triangle down)
      show from the day after the previous matchday until midnight at the end of the day after this one. */
   subs: [
     { md: 1, in: "nihar",  out: "vedant"   },
-    { md: 1, in: "harsh",  out: "bhailu"   },
-    { md: 1, in: "leon",   out: "harsh"    },
     { md: 2, in: "leon",   out: "rohan"    },
     { md: 2, in: "parshv", out: "shourya"  },
     { md: 3, in: "parshv", out: "dipanshu" },

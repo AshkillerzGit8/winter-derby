@@ -16,17 +16,13 @@ const NOW = Date.parse(new URLSearchParams(location.search).get('preview') || ''
 const joinedBy = (p, t) => !p.entry || Date.parse(p.entry) <= t;
 /* Substitutions by matchday (L.subs). Marks show from the day after the previous matchday
    until midnight at the end of the day after this one (IST). */
-/* wildcard: true, or an ISO time from which the player shows as a WINTER WILDCARD (a normal player before it) */
-const isWild = p => p.wildcard === true || (typeof p.wildcard === 'string' && NOW >= Date.parse(p.wildcard));
 const ALL = Object.fromEntries(L.players.map(p => [p.id, p]));
-const SUBS = L.subs || [], DAY = 864e5;
+const SUBS = L.subs || [], SUB_IN = new Set(SUBS.map(s => s.in)), DAY = 864e5;
 const mdT = n => Date.parse((L.season.matchdays.find(d => d.id === n)?.date || '') + 'T00:00:00+05:30');
 const subWin = n => { const i = L.season.matchdays.findIndex(d => d.id === n), prev = L.season.matchdays[i - 1]; return [prev ? mdT(prev.id) + DAY : -Infinity, mdT(n) + 2 * DAY]; };
 const subNow = SUBS.filter(s => { const [a, b] = subWin(s.md); return NOW >= a && NOW < b; });
-// sub-only players: ever listed as coming in for their own club (wildcards, Nihar). Regulars who sub into another club keep their own club otherwise.
-const SUB_ONLY = new Set(SUBS.filter(s => s.in && ALL[s.in]?.club === ALL[s.out]?.club).map(s => s.in));
 const clubAt = (pid, md) => { const s = SUBS.find(x => x.md === md && x.in === pid); return s ? ALL[s.out]?.club : ALL[pid]?.club; };
-const nextEntry = Math.min(...[...L.players.map(p => Date.parse(p.entry || '')), ...SUBS.flatMap(s => subWin(s.md)), ...L.players.map(p => Date.parse(typeof p.wildcard === 'string' ? p.wildcard : ''))].filter(t => t > NOW));
+const nextEntry = Math.min(...[...L.players.map(p => Date.parse(p.entry || '')), ...SUBS.flatMap(s => subWin(s.md))].filter(t => t > NOW));
 L.players = L.players.filter(p => joinedBy(p, NOW));
 if (nextEntry - NOW < 864e5) setTimeout(() => location.reload(), nextEntry - NOW + 1000); // page left open: show them on time
 const FLAKES = '<span class="snow" aria-hidden="true">' + Array.from({ length: 10 }, (_, i) => `<i style="--x:${6 + i * 9.5}%;--d:${(i * 37) % 260}ms;--s:${3 + (i * 5) % 4}px;--dx:${(i % 2 ? 1 : -1) * (6 + i % 3 * 5)}px"></i>`).join('') + '</span>';
@@ -41,15 +37,12 @@ const fDay = iso => new Date(iso).toLocaleDateString('en-GB', { timeZone: TZ, we
 const crest = (id, cls = 'crest', size) => `<img class="${cls}" src="${esc(CLUB[id]?.crest)}" alt="${esc(CLUB[id]?.name)}"${size ? ` width="${size}" height="${size}"` : ''} loading="lazy">`;
 /* default lineup: squad minus anyone subbed out that matchday, plus the subs coming in */
 const lineupFor = (cid, m) => { const t = Date.parse(m.kickoff), today = SUBS.filter(s => s.md === m.md);
-  return L.players.filter(p => joinedBy(p, t) && (today.some(s => s.in === p.id) ? clubAt(p.id, m.md) === cid : !SUB_ONLY.has(p.id) && p.club === cid && !today.some(s => s.out === p.id))).map(p => p.id); };
-// SUB + green triangle when coming in, red triangle when going out (both for a regular who plays for another club).
-// `ctx` = a club page: only the marks for that club.
-const subMark = (p, ctx) => {
-  const i = subNow.filter(s => s.in === p.id && (!ctx || ALL[s.out]?.club === ctx)).sort((a, b) => b.md - a.md)[0];
-  const o = (!ctx || p.club === ctx) && subNow.find(s => s.out === p.id);
-  const ic = i && ALL[i.out]?.club;
-  return (i ? `<em class="subm" title="Sub on MD${i.md} for ${esc(CLUB[ic]?.name)}">SUB<i></i>${!ctx && ic !== p.club ? crest(ic, 'screst') : ''}</em>` : '')
-    + (o ? `<em class="subm out" title="Out for ${esc(CLUB[p.club]?.name)} on MD${o.md}"><i></i></em>` : '');
+  return L.players.filter(p => joinedBy(p, t) && (SUB_IN.has(p.id) ? today.some(s => s.in === p.id) && clubAt(p.id, m.md) === cid : p.club === cid && !today.some(s => s.out === p.id))).map(p => p.id); };
+const subMark = p => {
+  const i = subNow.filter(s => s.in === p.id).sort((a, b) => b.md - a.md)[0];
+  if (i) { const cid = ALL[i.out]?.club; return `<em class="subm" title="Sub on MD${i.md} for ${esc(CLUB[cid]?.name)}">SUB<i></i>${cid !== p.club ? crest(cid, 'screst') : ''}</em>`; }
+  const o = subNow.find(s => s.out === p.id);
+  return o ? `<em class="subm out" title="Sits out MD${o.md}"><i></i></em>` : '';
 };
 const pname = id => esc(PLAYER[id]?.name || id || '');
 const mdInfo = n => L.season.matchdays.find(d => d.id === n) || { label: 'Matchday ' + n, day: '' };
@@ -182,9 +175,9 @@ function clubCard(c, i = 0) {
 
 function playerCard(p) {
   const s = PS[p.id], c = CLUB[p.club], el = L.elements[p.element] || L.elements.snow;
-  return `<article class="glass pcard sweep rv${isWild(p) ? ' wild' : ''}" data-p="${esc(p.id)}" tabindex="0" role="button" style="--pc:${esc(c.colors.primary)}"><span class="bgc"></span><img class="crestbg" src="${esc(c.crest)}" alt="" loading="lazy">${isWild(p) ? '<span class="frost" aria-hidden="true"></span>' + FLAKES : ''}
+  return `<article class="glass pcard sweep rv${p.wildcard ? ' wild' : ''}" data-p="${esc(p.id)}" tabindex="0" role="button" style="--pc:${esc(c.colors.primary)}"><span class="bgc"></span><img class="crestbg" src="${esc(c.crest)}" alt="" loading="lazy">${p.wildcard ? '<span class="frost" aria-hidden="true"></span>' + FLAKES : ''}
     <div class="hd"><div class="pos">${esc(p.pos === 'A' ? 'ATT' : p.pos === 'M' ? 'MID' : p.pos === 'D' ? 'DEF' : 'GK')}<small>${esc(L.positions[p.pos])}</small></div><span class="el" style="background:${esc(el.color)}" title="${esc(el.label)}"><svg><use href="#el-${esc(p.element)}"/></svg></span></div>
-    ${isWild(p) ? '<div class="wtag">WINTER WILDCARD</div>' : ''}<div class="nm">${esc(p.name)}${c.captain === p.id ? '<span class="cap">C</span>' : ''}${subMark(p)}</div>
+    ${p.wildcard ? '<div class="wtag">WINTER WILDCARD</div>' : ''}<div class="nm">${esc(p.name)}${c.captain === p.id ? '<span class="cap">C</span>' : ''}${subMark(p)}</div>
     <div class="cl">${crest(p.club)}${esc(c.name)}</div>
     <div class="st"><div><b>${s.apps}</b><span>APP</span></div><div><b>${s.goals}</b><span>GLS</span></div><div><b>${p.pos === 'G' ? s.cs : s.assists}</b><span>${p.pos === 'G' ? 'CS' : 'AST'}</span></div><div><b>${s.motm}</b><span>MOTM</span></div></div></article>`;
 }
@@ -275,8 +268,7 @@ function renderClub(id) {
   const c = CLUB[id]; if (!c) { location.hash = 'clubs'; return; }
   const r = TABLE.find(t => t.id === id), s = CS.find(x => x.id === id);
   const ms = M.filter(m => m.home === id || m.away === id);
-  const guests = L.players.filter(p => p.club !== id && subNow.some(s => s.in === p.id && ALL[s.out]?.club === id)); // subbing in for this club right now
-  const sq = [...squad(id), ...guests].sort((a, b) => 'GDMA'.indexOf(a.pos) - 'GDMA'.indexOf(b.pos));
+  const sq = squad(id).sort((a, b) => 'GDMA'.indexOf(a.pos) - 'GDMA'.indexOf(b.pos));
   const big = s.big ? `${s.big.f}–${s.big.a} v ${CLUB[s.big.vs].short}` : '–';
   $('#v-club').innerHTML = `
   <div class="chero" style="--c1:${esc(c.colors.deep)};--c2:${esc(c.colors.primary)}"><div class="wrap">
@@ -289,7 +281,7 @@ function renderClub(id) {
     <div>
       <div class="glass panel rv" style="margin-bottom:20px"><h3>${esc(c.name)}</h3><p class="lead" style="margin:0">${esc(c.about)}</p>${c.quote ? `<blockquote class="cquote">“${esc(c.quote)}”<cite>${esc(c.quoteBy)}</cite></blockquote>` : ''}</div>
       <div class="glass panel rv"><h3>Squad</h3><div class="scroll"><table class="tbl"><thead><tr><th class="l">Player</th><th class="l">Pos</th><th>App</th><th>G</th><th>A</th><th class="hide-s">CS</th><th class="hide-s">MOTM</th></tr></thead><tbody>
-      ${sq.map(p => { const st = PS[p.id], el = L.elements[p.element]; return `<tr data-p="${esc(p.id)}" style="cursor:pointer"><td class="l"><span class="club" style="font-size:20px"><span class="el" style="background:${esc(el.color)}" title="${esc(el.label)}"><svg><use href="#el-${esc(p.element)}"/></svg></span>${esc(p.name)}${c.captain === p.id ? ' <span class="tag" style="font-size:11px">C</span>' : ''}${subMark(p, id)}</span></td><td class="l" style="color:var(--mute)">${esc(L.positions[p.pos])}</td><td>${st.apps}</td><td>${st.goals}</td><td>${st.assists}</td><td class="hide-s">${st.cs}</td><td class="hide-s">${st.motm}</td></tr>`; }).join('')}
+      ${sq.map(p => { const st = PS[p.id], el = L.elements[p.element]; return `<tr data-p="${esc(p.id)}" style="cursor:pointer"><td class="l"><span class="club" style="font-size:20px"><span class="el" style="background:${esc(el.color)}" title="${esc(el.label)}"><svg><use href="#el-${esc(p.element)}"/></svg></span>${esc(p.name)}${c.captain === p.id ? ' <span class="tag" style="font-size:11px">C</span>' : ''}${subMark(p)}</span></td><td class="l" style="color:var(--mute)">${esc(L.positions[p.pos])}</td><td>${st.apps}</td><td>${st.goals}</td><td>${st.assists}</td><td class="hide-s">${st.cs}</td><td class="hide-s">${st.motm}</td></tr>`; }).join('')}
       </tbody></table></div></div>
     </div>
     <div class="glass panel rv"><h3>Club stats</h3><div class="tiles">
@@ -355,13 +347,13 @@ function matchModal(id) {
 function playerModal(id) {
   const p = PLAYER[id]; if (!p) return;
   const s = PS[id], c = CLUB[p.club], el = L.elements[p.element];
-  const sched = SUBS.filter(x => (!x.in || PLAYER[x.in]) && PLAYER[x.out] && (x.in === id || x.out === id)).sort((a, b) => a.md - b.md || (a.in === id ? -1 : 1))
+  const sched = SUBS.filter(x => (!x.in || PLAYER[x.in]) && PLAYER[x.out] && (x.in === id || (x.out === id && !SUBS.some(y => y.md === x.md && y.in === id)))).sort((a, b) => a.md - b.md)
     .map(x => x.in === id ? `MD${x.md}: in for ${pname(x.out)}${ALL[x.out].club !== p.club ? ' (' + esc(CLUB[ALL[x.out].club].name) + ')' : ''}` : `MD${x.md}: out${x.in ? ', ' + pname(x.in) + ' in' : ''}`);
-  openModal(`${isWild(p) ? '<span class="frost" aria-hidden="true"></span>' + FLAKES : ''}<div style="display:flex;gap:18px;align-items:center;margin-bottom:18px">${crest(p.club, 'crest', 84)}<div><p class="kicker" style="margin:0">${esc(L.positions[p.pos])} · <span style="color:${esc(el.color === '#8A8F96' ? '#C9CDD2' : el.color)}">${esc(el.label)}</span></p><h2 style="font-size:52px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px">${esc(p.name)}${c.captain === id ? ' <span class="tag" style="font-size:14px;vertical-align:middle">CAPTAIN</span>' : ''}${subMark(p)}${isWild(p) ? '<span class="wtag">WINTER WILDCARD</span>' : ''}</h2><a class="more" href="#club-${esc(p.club)}">${esc(c.name)}</a></div></div>
+  openModal(`${p.wildcard ? '<span class="frost" aria-hidden="true"></span>' + FLAKES : ''}<div style="display:flex;gap:18px;align-items:center;margin-bottom:18px">${crest(p.club, 'crest', 84)}<div><p class="kicker" style="margin:0">${esc(L.positions[p.pos])} · <span style="color:${esc(el.color === '#8A8F96' ? '#C9CDD2' : el.color)}">${esc(el.label)}</span></p><h2 style="font-size:52px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px">${esc(p.name)}${c.captain === id ? ' <span class="tag" style="font-size:14px;vertical-align:middle">CAPTAIN</span>' : ''}${subMark(p)}${p.wildcard ? '<span class="wtag">WINTER WILDCARD</span>' : ''}</h2><a class="more" href="#club-${esc(p.club)}">${esc(c.name)}</a></div></div>
     ${sched.length ? `<p class="kicker subsched">Substitutions · ${sched.join(' · ')}</p>` : ''}
     <div class="tiles">${[['Apps', s.apps], ['Goals', s.goals, 1], ['Assists', s.assists, 1], ['G + A', s.goals + s.assists], ['Clean sheets', s.cs], ['MOTM', s.motm], ['Yellow', s.y], ['Red', s.r]].map(([l, v, hi]) => `<div class="tile${hi ? ' hi' : ''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
     <h3 style="margin:22px 0 8px">Match log</h3>
-    ${s.log.length ? `<div class="scroll"><table class="tbl"><thead><tr><th class="l">Match</th><th>Res</th><th>G</th><th>A</th></tr></thead><tbody>${s.log.map(l => { const opp = l.side === 'home' ? l.m.away : l.m.home, f = l.m.score[l.side], a = l.m.score[l.side === 'home' ? 'away' : 'home']; return `<tr><td class="l"><span class="club" style="font-size:18px">${crest(opp)}v ${esc(CLUB[opp].short)} <small style="color:var(--dim);font:500 13px var(--c)">MD${l.m.md}</small></span></td><td>${f}–${a}</td><td>${l.g}</td><td>${l.a}${l.motm ? ' ★' : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty">No matches played yet.</div>'}`, isWild(p));
+    ${s.log.length ? `<div class="scroll"><table class="tbl"><thead><tr><th class="l">Match</th><th>Res</th><th>G</th><th>A</th></tr></thead><tbody>${s.log.map(l => { const opp = l.side === 'home' ? l.m.away : l.m.home, f = l.m.score[l.side], a = l.m.score[l.side === 'home' ? 'away' : 'home']; return `<tr><td class="l"><span class="club" style="font-size:18px">${crest(opp)}v ${esc(CLUB[opp].short)} <small style="color:var(--dim);font:500 13px var(--c)">MD${l.m.md}</small></span></td><td>${f}–${a}</td><td>${l.g}</td><td>${l.a}${l.motm ? ' ★' : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty">No matches played yet.</div>'}`, !!p.wildcard);
 }
 
 document.addEventListener('click', e => {
