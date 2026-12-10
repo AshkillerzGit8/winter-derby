@@ -59,7 +59,7 @@ Rules:
 - **Merry Mavricks:** `vedant` A · `neel` M (C) · `rohan` A · `bhailu` D · `horace` G · `nihar` D (sub) · `leon` A (wildcard from 11 Dec)
 - **Grinchester City:** `kartikey` D · `pratyakssh` A · `abhishek` M · `ashish` M (C) · `jay` G
 - **Frost United:** `shubh` A · `dipanshu` G (C) · `anuraag` A · `harsh` M · `dhruv` D
-- **North Pole FC:** `chaitanya` A · `aaditya` M (C) · `shourya` A · `sharvil` D · `laksh` G · `parshv` A (wildcard from 11 Dec) · `sumedh` A (wildcard from 16 Dec)
+- **North Pole FC:** `chaitanya` A · `aaditya` M (C) · `shourya` A · `sharvil` D · `laksh` G · `manav` A (sub) · `parshv` A (wildcard from 11 Dec) · `sumedh` A (wildcard from 16 Dec)
 
 Spelling variants Ash may use: Pratyaksh → `pratyakssh`, Horase → `horace`, Anurag → `anuraag`, Shravil → `sharvil`, Aditya → `aaditya`.
 If a name doesn't match anyone, **ask**. Don't guess between two players.

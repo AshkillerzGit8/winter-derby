@@ -103,6 +103,7 @@ window.WD_LEAGUE = {
     { id: "shourya",    name: "Shourya",    club: "north-pole-fc",    pos: "A", element: "snow"  },
     { id: "sharvil",    name: "Sharvil",    club: "north-pole-fc",    pos: "D", element: "air"   },
     { id: "laksh",      name: "Laksh",      club: "north-pole-fc",    pos: "G", element: "fire"  },
+    { id: "manav",      name: "Manav",      club: "north-pole-fc",    pos: "A", element: "snow"  },
 
     /* Winter Wildcards: hidden on the site until `entry` (IST), then shown with the WINTER WILDCARD label.
        They only get default appearances for matches that kick off after their entry. */
@@ -117,6 +118,7 @@ window.WD_LEAGUE = {
      show from the day after the previous matchday until midnight at the end of the day after this one. */
   subs: [
     { md: 1, in: "nihar",  out: "vedant"   },
+    { md: 1, in: "manav",  out: "shourya"  },
     { md: 2, in: "leon",   out: "rohan"    },
     { md: 2, in: "parshv", out: "shourya"  },
     { md: 3, in: "parshv", out: "dipanshu" },
