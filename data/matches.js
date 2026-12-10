@@ -14,9 +14,9 @@
      gk       optional { "home": "<player id>", "away": "<player id>" } if someone else kept goal
      provisional  true = fixture order not confirmed yet (shown as "Order TBC")
    ===================================================================== */
-window.WD_UPDATED = "2026-12-05T10:44:29.137Z";
+window.WD_UPDATED = "2026-12-10T18:14:39.269Z";
 window.WD_MATCHES = [
-    {"id":"md1-1","md":1,"kickoff":"2026-12-10T21:00:00+05:30","home":"frost-united","away":"north-pole-fc","status":"scheduled","score":null,"goals":[],"cards":[],"motm":null},
+    {"id":"md1-1","md":1,"kickoff":"2026-12-10T21:00:00+05:30","home":"frost-united","away":"north-pole-fc","status":"finished","score":{"home":3,"away":0},"goals":[{"team":"home","player":"anuraag","assist":"harsh","min":null,"og":false},{"team":"home","player":"anuraag","assist":null,"min":null,"og":false},{"team":"home","player":"anuraag","assist":null,"min":null,"og":false}],"cards":[],"motm":"anuraag","gk":{"home":"dipanshu","away":"laksh"}},
     {"id":"md1-2","md":1,"kickoff":"2026-12-10T21:15:00+05:30","home":"north-pole-fc","away":"merry-mavricks","status":"scheduled","score":null,"goals":[],"cards":[],"motm":null},
     {"id":"md1-3","md":1,"kickoff":"2026-12-10T21:30:00+05:30","home":"grinchester-city","away":"frost-united","status":"scheduled","score":null,"goals":[],"cards":[],"motm":null},
     {"id":"md1-4","md":1,"kickoff":"2026-12-10T21:45:00+05:30","home":"frost-united","away":"merry-mavricks","status":"scheduled","score":null,"goals":[],"cards":[],"motm":null},
