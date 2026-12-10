@@ -105,8 +105,9 @@ window.WD_LEAGUE = {
     { id: "laksh",      name: "Laksh",      club: "north-pole-fc",    pos: "G", element: "fire"  },
 
     /* Winter Wildcards: hidden on the site until `entry` (IST), then shown with the WINTER WILDCARD label.
+       `wildcard: "<ISO time>"` instead of true: shown as a normal player until that time, then as a wildcard (Leon plays MD1 first).
        They only get default appearances for matches that kick off after their entry. */
-    { id: "leon",       name: "Leon",       club: "merry-mavricks",   pos: "A", element: "snow", wildcard: true, entry: "2026-12-11T00:00:00+05:30" },
+    { id: "leon",       name: "Leon",       club: "merry-mavricks",   pos: "A", element: "snow", wildcard: "2026-12-11T00:00:00+05:30" },
     { id: "parshv",     name: "Parshv",     club: "north-pole-fc",    pos: "A", element: "snow", wildcard: true, entry: "2026-12-11T00:00:00+05:30" },
     { id: "sumedh",     name: "Sumedh",     club: "north-pole-fc",    pos: "A", element: "fire", wildcard: true, entry: "2026-12-16T00:00:00+05:30" }
   ],
@@ -117,6 +118,7 @@ window.WD_LEAGUE = {
      show from the day after the previous matchday until midnight at the end of the day after this one. */
   subs: [
     { md: 1, in: "nihar",  out: "vedant"   },
+    { md: 1, in: "leon",   out: "bhailu"   },
     { md: 2, in: "leon",   out: "rohan"    },
     { md: 2, in: "parshv", out: "shourya"  },
     { md: 3, in: "parshv", out: "dipanshu" },

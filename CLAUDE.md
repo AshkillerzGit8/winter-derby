@@ -85,7 +85,7 @@ Captains are set per club (`captain: "<player id>"`).
 
 Timed signings: add `entry: "2026-12-11T00:00:00+05:30"` and the player stays hidden on the site until then
 (page reloads itself if left open). Without `lineups`, they only get appearances for matches after `entry`.
-`wildcard: true` shows the WINTER WILDCARD label and the ice hover effect.
+`wildcard: true` shows the WINTER WILDCARD label and the ice hover effect. `wildcard: "<ISO time>"` shows them as a normal player until then (Leon, who plays MD1 before his wildcard date).
 
 Substitutions live in `data/league.js` → `subs`, one line per matchday swap: `{ md: 2, in: "leon", out: "rohan" }`.
 `in` plays that matchday for `out`'s club (so Parshv counts for Frost United on MD3 while his club stays North Pole FC).
