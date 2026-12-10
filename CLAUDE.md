@@ -85,14 +85,15 @@ Captains are set per club (`captain: "<player id>"`).
 
 Timed signings: add `entry: "2026-12-11T00:00:00+05:30"` and the player stays hidden on the site until then
 (page reloads itself if left open). Without `lineups`, they only get appearances for matches after `entry`.
-`wildcard: true` shows the WINTER WILDCARD label and the ice hover effect.
+`wildcard: true` shows the WINTER WILDCARD label and the ice hover effect. `wildcard: "<ISO time>"` shows them as a normal player until then (Leon, who plays MD1 before his wildcard date).
 
 Substitutions live in `data/league.js` → `subs`, one line per matchday swap: `{ md: 2, in: "leon", out: "rohan" }`.
 `in` plays that matchday for `out`'s club (so Parshv counts for Frost United on MD3 while his club stays North Pole FC).
-A player listed as `in` anywhere only gets appearances on the matchdays they are listed for. `out` sits out that matchday only. A line with no `in` (`{ md: 3, out: "shourya" }`) just sits a player out.
+A player listed as `in` for their own club is sub-only: appearances only on the matchdays they are listed for. A regular listed as `in` for another club (Harsh for MMV on MD1) plays for that club that matchday only, then is back with their own. `out` sits out that matchday only. A line with no `in` (`{ md: 3, out: "shourya" }`) just sits a player out.
 If the squad goalkeeper is subbed out, the player coming in gets the clean sheet. `lineups` in a match still overrides all of this.
 The site shows SUB + a green triangle on the player coming in and a red triangle on the one going out,
 from the day after the previous matchday until midnight at the end of the day after this one.
+A regular playing for another club shows both (SUB with that club's crest, and the red triangle). While a swap is on, the player is also listed on the other club's page.
 Goals, assists, cards and MOTM by a sub count for the club they played for that matchday (check.js knows this).
 
 ## Design rules (if asked to change the look)
