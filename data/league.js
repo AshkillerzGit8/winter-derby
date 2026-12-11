@@ -100,7 +100,7 @@ window.WD_LEAGUE = {
 
     { id: "chaitanya",  name: "Chaitanya",  club: "north-pole-fc",    pos: "A", element: "fire"  },
     { id: "neel",       name: "Neel",       club: "merry-mavricks",   pos: "M", element: "air"   },
-    { id: "shourya",    name: "Shourya",    club: "north-pole-fc",    pos: "A", element: "snow"  },
+    { id: "shourya",    name: "Shourya",    club: "north-pole-fc",    pos: "A", element: "snow", inactive: true },  // off the club page and lineups, kept for a later move
     { id: "sharvil",    name: "Sharvil",    club: "north-pole-fc",    pos: "D", element: "air"   },
     { id: "laksh",      name: "Laksh",      club: "north-pole-fc",    pos: "G", element: "fire"  },
     { id: "manav",      name: "Manav",      club: "north-pole-fc",    pos: "A", element: "snow"  },
@@ -119,11 +119,9 @@ window.WD_LEAGUE = {
   subs: [
     { md: 1, in: "nihar",  out: "vedant"   },
     { md: 1, in: "manav",  out: "shourya"  },
-    { md: 2,               out: "manav"    },
     { md: 2, in: "leon",   out: "rohan"    },
-    { md: 2, in: "parshv", out: "shourya"  },
+    { md: 2, in: "parshv", out: "manav"    },
     { md: 3, in: "parshv", out: "dipanshu" },
-    { md: 3, in: "sumedh", out: "parshv"   },
-    { md: 3,               out: "shourya"  }
+    { md: 3, in: "sumedh", out: "parshv"   }
   ]
 };

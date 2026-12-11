@@ -59,7 +59,7 @@ Rules:
 - **Merry Mavricks:** `vedant` A · `neel` M (C) · `rohan` A · `bhailu` D · `horace` G · `nihar` D (sub) · `leon` A (wildcard from 11 Dec)
 - **Grinchester City:** `kartikey` D · `pratyakssh` A · `abhishek` M · `ashish` M (C) · `jay` G
 - **Frost United:** `shubh` A · `dipanshu` G (C) · `anuraag` A · `harsh` M · `dhruv` D
-- **North Pole FC:** `chaitanya` A · `aaditya` M (C) · `shourya` A · `sharvil` D · `laksh` G · `manav` A (sub) · `parshv` A (wildcard from 11 Dec) · `sumedh` A (wildcard from 16 Dec)
+- **North Pole FC:** `chaitanya` A · `aaditya` M (C) · `shourya` A (inactive) · `sharvil` D · `laksh` G · `manav` A (sub) · `parshv` A (wildcard from 11 Dec) · `sumedh` A (wildcard from 16 Dec)
 
 Spelling variants Ash may use: Pratyaksh → `pratyakssh`, Horase → `horace`, Anurag → `anuraag`, Shravil → `sharvil`, Aditya → `aaditya`.
 If a name doesn't match anyone, **ask**. Don't guess between two players.
@@ -86,6 +86,7 @@ Captains are set per club (`captain: "<player id>"`).
 Timed signings: add `entry: "2026-12-11T00:00:00+05:30"` and the player stays hidden on the site until then
 (page reloads itself if left open). Without `lineups`, they only get appearances for matches after `entry`.
 `wildcard: true` shows the WINTER WILDCARD label and the ice hover effect.
+`inactive: true` takes a player off the club page, the admin squad lists and default lineups, but keeps him on the Players tab and in the data (Shourya, kept for a later move). Remove the flag to bring him back.
 
 Substitutions live in `data/league.js` → `subs`, one line per matchday swap: `{ md: 2, in: "leon", out: "rohan" }`.
 `in` plays that matchday for `out`'s club (so Parshv counts for Frost United on MD3 while his club stays North Pole FC).

@@ -28,7 +28,7 @@ if (nextEntry - NOW < 864e5) setTimeout(() => location.reload(), nextEntry - NOW
 const FLAKES = '<span class="snow" aria-hidden="true">' + Array.from({ length: 10 }, (_, i) => `<i style="--x:${6 + i * 9.5}%;--d:${(i * 37) % 260}ms;--s:${3 + (i * 5) % 4}px;--dx:${(i % 2 ? 1 : -1) * (6 + i % 3 * 5)}px"></i>`).join('') + '</span>';
 const CLUB = Object.fromEntries(L.clubs.map(c => [c.id, c]));
 const PLAYER = Object.fromEntries(L.players.map(p => [p.id, p]));
-const squad = id => L.players.filter(p => p.club === id);
+const squad = id => L.players.filter(p => p.club === id && !p.inactive); // inactive: off the club page and default lineups, still on the Players tab
 const isFin = m => m.status === 'finished' && m.score;
 const isLive = m => m.status === 'live';
 const TZ = 'Asia/Kolkata';
@@ -37,7 +37,7 @@ const fDay = iso => new Date(iso).toLocaleDateString('en-GB', { timeZone: TZ, we
 const crest = (id, cls = 'crest', size) => `<img class="${cls}" src="${esc(CLUB[id]?.crest)}" alt="${esc(CLUB[id]?.name)}"${size ? ` width="${size}" height="${size}"` : ''} loading="lazy">`;
 /* default lineup: squad minus anyone subbed out that matchday, plus the subs coming in */
 const lineupFor = (cid, m) => { const t = Date.parse(m.kickoff), today = SUBS.filter(s => s.md === m.md);
-  return L.players.filter(p => joinedBy(p, t) && (SUB_IN.has(p.id) ? today.some(s => s.in === p.id) && clubAt(p.id, m.md) === cid : p.club === cid && !today.some(s => s.out === p.id))).map(p => p.id); };
+  return L.players.filter(p => joinedBy(p, t) && (SUB_IN.has(p.id) ? today.some(s => s.in === p.id) && clubAt(p.id, m.md) === cid : p.club === cid && !p.inactive && !today.some(s => s.out === p.id))).map(p => p.id); };
 const subMark = p => {
   const i = subNow.filter(s => s.in === p.id).sort((a, b) => b.md - a.md)[0];
   const o = subNow.filter(s => s.out === p.id).sort((a, b) => b.md - a.md)[0];
