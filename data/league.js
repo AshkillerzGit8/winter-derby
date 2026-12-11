@@ -114,7 +114,9 @@ window.WD_LEAGUE = {
 
   /* Substitutions by matchday: `in` plays that matchday in place of `out`, for `out`'s club.
      A player listed as `in` anywhere only gets appearances on the matchdays they are listed for.
-     A player listed as `out` sits out that matchday only (a line with no `in` just sits a player out). Marks (SUB + green triangle up, red triangle down)
+     A player listed as `out` sits out that matchday only (a line with no `in` just sits a player out).
+     `back` marks a regular returning that matchday with SUB + green triangle (no change to appearances).
+     `from` keeps a line off the site until that time (the page reloads itself if left open). Marks (SUB + green triangle up, red triangle down)
      show from the day after the previous matchday until midnight at the end of the day after this one. */
   subs: [
     { md: 1, in: "nihar",  out: "vedant"   },
@@ -122,6 +124,9 @@ window.WD_LEAGUE = {
     { md: 1, in: "leon",   out: "bhailu"   },
     { md: 2, in: "leon",   out: "rohan"    },
     { md: 2, in: "parshv", out: "manav"    },
+    { md: 2,               out: "nihar",  from: "2026-12-12T06:00:00+05:30" },
+    { md: 2, back: "vedant",              from: "2026-12-12T06:00:00+05:30" },
+    { md: 2, back: "bhailu",              from: "2026-12-12T06:00:00+05:30" },
     { md: 3, in: "parshv", out: "dipanshu" },
     { md: 3, in: "sumedh", out: "parshv"   }
   ]

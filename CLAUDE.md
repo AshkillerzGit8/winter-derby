@@ -91,6 +91,7 @@ Timed signings: add `entry: "2026-12-11T00:00:00+05:30"` and the player stays hi
 Substitutions live in `data/league.js` → `subs`, one line per matchday swap: `{ md: 2, in: "leon", out: "rohan" }`.
 `in` plays that matchday for `out`'s club (so Parshv counts for Frost United on MD3 while his club stays North Pole FC).
 A player listed as `in` anywhere only gets appearances on the matchdays they are listed for. `out` sits out that matchday only. A line with no `in` (`{ md: 3, out: "shourya" }`) just sits a player out.
+`{ md: 2, back: "vedant" }` gives a regular returning that matchday the SUB + green triangle (appearances unchanged). Add `from: "<ISO time>"` to any sub line to keep it off the site until then.
 If the squad goalkeeper is subbed out, the player coming in gets the clean sheet. `lineups` in a match still overrides all of this.
 The site shows SUB + a green triangle on the player coming in and a red triangle on the one going out,
 from the day after the previous matchday until midnight at the end of the day after this one.
