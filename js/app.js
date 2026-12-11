@@ -141,13 +141,12 @@ function matchCard(m, extraCls = '') {
 }
 
 function tableHTML(rows, compact) {
-  const nextOpp = id => { const n = M.find(m => !isFin(m) && (m.home === id || m.away === id)); return n ? crest(n.home === id ? n.away : n.home, 'crest', 26) : '–'; };
   const form = f => { const l = f.slice(-5); return `<span class="form">${l.map(x => `<i class="${x}">${x}</i>`).join('')}${'<i class="x"></i>'.repeat(5 - l.length)}</span>`; };
   const gd = n => `<td class="gd ${n > 0 ? 'p' : n < 0 ? 'n' : ''}">${n > 0 ? '+' + n : n}</td>`;
   const anyPlayed = rows.some(r => r.P);
-  return `<table class="tbl"><thead><tr><th class="pos">#</th><th class="l">Club</th><th>P</th>${compact ? '' : '<th class="hide-s">W</th><th class="hide-s">D</th><th class="hide-s">L</th><th class="hide-s">GF</th><th class="hide-s">GA</th>'}<th>GD</th><th>Pts</th><th class="${compact ? 'hide-s' : ''}">Form</th>${compact ? '' : '<th class="hide-s">Next</th>'}</tr></thead><tbody>
+  return `<table class="tbl"><thead><tr><th class="pos">#</th><th class="l">Club</th><th>P</th>${compact ? '' : '<th class="hide-s">W</th><th class="hide-s">D</th><th class="hide-s">L</th><th class="hide-s">GF</th><th class="hide-s">GA</th>'}<th>GD</th><th>Pts</th><th class="${compact ? 'hide-s' : ''}">Form</th></tr></thead><tbody>
   ${rows.map(r => `<tr class="${anyPlayed && r.pos === 1 ? 'lead' : ''}"><td class="pos">${r.pos}</td><td class="l"><a class="club" href="#club-${esc(r.id)}">${crest(r.id)}<span>${esc(CLUB[r.id].name)}</span></a></td><td>${r.P}</td>
-  ${compact ? '' : `<td class="hide-s">${r.W}</td><td class="hide-s">${r.D}</td><td class="hide-s">${r.L}</td><td class="hide-s">${r.GF}</td><td class="hide-s">${r.GA}</td>`}${gd(r.GD)}<td class="pts">${r.Pts}</td><td class="${compact ? 'hide-s' : ''}">${form(r.form)}</td>${compact ? '' : `<td class="hide-s">${nextOpp(r.id)}</td>`}</tr>`).join('')}</tbody></table>`;
+  ${compact ? '' : `<td class="hide-s">${r.W}</td><td class="hide-s">${r.D}</td><td class="hide-s">${r.L}</td><td class="hide-s">${r.GF}</td><td class="hide-s">${r.GA}</td>`}${gd(r.GD)}<td class="pts">${r.Pts}</td><td class="${compact ? 'hide-s' : ''}">${form(r.form)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function rank(list, key) {
