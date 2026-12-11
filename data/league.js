@@ -119,6 +119,7 @@ window.WD_LEAGUE = {
   subs: [
     { md: 1, in: "nihar",  out: "vedant"   },
     { md: 1, in: "manav",  out: "shourya"  },
+    { md: 2,               out: "manav"    },
     { md: 2, in: "leon",   out: "rohan"    },
     { md: 2, in: "parshv", out: "shourya"  },
     { md: 3, in: "parshv", out: "dipanshu" },

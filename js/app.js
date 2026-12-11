@@ -40,8 +40,8 @@ const lineupFor = (cid, m) => { const t = Date.parse(m.kickoff), today = SUBS.fi
   return L.players.filter(p => joinedBy(p, t) && (SUB_IN.has(p.id) ? today.some(s => s.in === p.id) && clubAt(p.id, m.md) === cid : p.club === cid && !today.some(s => s.out === p.id))).map(p => p.id); };
 const subMark = p => {
   const i = subNow.filter(s => s.in === p.id).sort((a, b) => b.md - a.md)[0];
-  if (i) { const cid = ALL[i.out]?.club; return `<em class="subm" title="Sub on MD${i.md} for ${esc(CLUB[cid]?.name)}">SUB<i></i>${cid !== p.club ? crest(cid, 'screst') : ''}</em>`; }
-  const o = subNow.find(s => s.out === p.id);
+  const o = subNow.filter(s => s.out === p.id).sort((a, b) => b.md - a.md)[0];
+  if (i && !(o && o.md > i.md)) { const cid = ALL[i.out]?.club; return `<em class="subm" title="Sub on MD${i.md} for ${esc(CLUB[cid]?.name)}">SUB<i></i>${cid !== p.club ? crest(cid, 'screst') : ''}</em>`; }
   return o ? `<em class="subm out" title="Sits out MD${o.md}"><i></i></em>` : '';
 };
 const pname = id => esc(PLAYER[id]?.name || id || '');
