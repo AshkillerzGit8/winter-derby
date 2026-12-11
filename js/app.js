@@ -45,6 +45,9 @@ const subMark = p => {
   return o ? `<em class="subm out" title="Sits out MD${o.md}"><i></i></em>` : '';
 };
 const pname = id => esc(PLAYER[id]?.name || id || '');
+// "10th December" from a matchday's date
+const mdDate = n => { const d = new Date((mdInfo(n).date || '') + 'T12:00:00+05:30'), day = d.getUTCDate(), sfx = [, 'st', 'nd', 'rd'][day % 100 >> 3 ^ 1 && day % 10] || 'th';
+  return isNaN(d) ? mdInfo(n).label : `${day}${sfx} ${d.toLocaleDateString('en-GB', { month: 'long', timeZone: TZ })}`; };
 const mdInfo = n => L.season.matchdays.find(d => d.id === n) || { label: 'Matchday ' + n, day: '' };
 
 /* ============ computations ============ */
@@ -221,10 +224,10 @@ function renderMatches() {
 let snap = 'live';
 function renderStandings() {
   const mds = L.season.matchdays.filter(d => M.some(m => m.md === d.id && isFin(m)));
-  $('#snapTabs').innerHTML = `<button data-snap="live" class="${snap === 'live' ? 'on' : ''}">Live table</button>` + L.season.matchdays.map(d => `<button data-snap="${d.id}" class="${snap === String(d.id) ? 'on' : ''}" ${mds.includes(d) ? '' : 'disabled style="opacity:.4;cursor:not-allowed"'}>After MD${d.id}</button>`).join('');
+  $('#snapTabs').innerHTML = `<button data-snap="live" class="${snap === 'live' ? 'on' : ''}">Live table</button>` + L.season.matchdays.map(d => `<button data-snap="${d.id}" class="${snap === String(d.id) ? 'on' : ''}" ${mds.includes(d) ? '' : 'disabled style="opacity:.4;cursor:not-allowed"'}>MD${d.id}</button>`).join('');
   const rows = snap === 'live' ? TABLE : standings(+snap);
   const done = M.filter(isFin).length;
-  $('#snapNote').textContent = snap === 'live' ? `${done} of ${M.length} matches played` : `Table after ${mdInfo(+snap).label}`;
+  $('#snapNote').textContent = snap === 'live' ? `${done} of ${M.length} matches played` : mdDate(+snap);
   $('#fullTable').innerHTML = tableHTML(rows, false);
   $('#legend').innerHTML = `<span><span class="form"><i class="W">W</i></span> Win</span><span><span class="form"><i class="D">D</i></span> Draw</span><span><span class="form"><i class="L">L</i></span> Loss</span><span>Tie-breakers: ${esc(L.season.tiebreakers.join(' → '))}</span>`;
   drawPosChart(mds);
