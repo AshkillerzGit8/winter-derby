@@ -399,6 +399,10 @@ const noteFx = el => { el.classList.remove('play'); void el.offsetWidth; el.clas
 const nio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => en.isIntersecting && noteFx(en.target)), { threshold: .9 }) : null;
 for (const n of $$('.note')) { n.addEventListener('mouseenter', () => noteFx(n)); nio?.observe(n); }
 
+/* GoatCounter: one view per tab opened (#matches, #players …); it skips localhost on its own */
+const gcCount = () => window.goatcounter?.count?.({ path: '/' + (location.hash || '#home'), title: document.title });
+document.querySelector('script[data-goatcounter]')?.addEventListener('load', gcCount);
+
 /* ============ router ============ */
 const VIEWS = { home: renderHome, matches: renderMatches, standings: renderStandings, clubs: renderClubs, players: renderPlayers, stats: renderStats, music: () => {} };
 function route() {
@@ -417,6 +421,7 @@ function route() {
   document.title = v === 'home' ? 'Winter Derby' : `${v === 'club' ? CLUB[arg]?.name || 'Club' : v[0].toUpperCase() + v.slice(1)} · Winter Derby`;
   $('#menu').classList.remove('open'); $('#burger').setAttribute('aria-expanded', 'false');
   scrollTo({ top: 0, behavior: 'instant' });
+  gcCount();
 }
 addEventListener('hashchange', route);
 $('#burger').addEventListener('click', () => { const o = $('#menu').classList.toggle('open'); $('#burger').setAttribute('aria-expanded', o); });

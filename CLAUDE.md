@@ -14,6 +14,8 @@ There is no build step and no package.json. Do not add frameworks, bundlers or d
 | `tools/check.js` | Data validator | Run it. Only change it with a data-format change |
 | `assets/` | Crests (SVG), logo, intro video, fonts, backgrounds | Add files only when asked |
 
+Visitor counts: GoatCounter (script in `index.html`, one view per tab via `gcCount()` in app.js). Dashboard: https://winterderby.goatcounter.com. It is the only outside script; add no others.
+
 ## Updating results (the main job)
 
 When Ash gives match results in any form ("FRU 2-1 NPF, Shubh scored 2, Harsh assisted one, Chaitanya for NPF, MOTM Shubh"):
