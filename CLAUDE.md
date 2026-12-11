@@ -58,7 +58,7 @@ Rules:
 | `north-pole-fc` | North Pole FC | NPF |
 
 ### Player ids (pos: G goalkeeper · D defender · M midfielder · A attacker; (C) = captain)
-- **Merry Mavricks:** `vedant` A · `neel` M (C) · `rohan` A · `bhailu` D · `horace` G · `nihar` D (sub) · `leon` A (wildcard from 11 Dec)
+- **Merry Mavricks:** `vedant` A · `neel` M (C) · `rohan` A · `bhailu` D · `horace` G · `nihar` D (sub) · `leon` A
 - **Grinchester City:** `kartikey` D · `pratyakssh` A · `abhishek` M · `ashish` M (C) · `jay` G
 - **Frost United:** `shubh` A · `dipanshu` G (C) · `anuraag` A · `harsh` M · `dhruv` D
 - **North Pole FC:** `chaitanya` A · `aaditya` M (C) · `shourya` A (inactive) · `sharvil` D · `laksh` G · `manav` A (sub) · `parshv` A (wildcard from 11 Dec) · `sumedh` A (wildcard from 16 Dec)
