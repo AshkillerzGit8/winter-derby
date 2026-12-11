@@ -296,8 +296,8 @@ function renderClub(id) {
 let pClub = 'all', pPos = 'all', pQ = '';
 function renderPlayers() {
   $('#pClubTabs').innerHTML = `<button data-pc="all" class="${pClub === 'all' ? 'on' : ''}">All</button>` + L.clubs.map(c => `<button data-pc="${esc(c.id)}" class="${pClub === c.id ? 'on' : ''}" title="${esc(c.name)}">${crest(c.id)}<span class="sr">${esc(c.name)}</span></button>`).join('');
-  $('#pPosTabs').innerHTML = [['all', 'All'], ['G', 'GK'], ['D', 'DEF'], ['M', 'MID'], ['A', 'ATT']].map(([v, t]) => `<button data-pp="${v}" class="${pPos === v ? 'on' : ''}">${t}</button>`).join('');
-  const list = L.players.filter(p => (pClub === 'all' || p.club === pClub) && (pPos === 'all' || p.pos === pPos) && p.name.toLowerCase().includes(pQ)).sort((a, b) => a.name.localeCompare(b.name));
+  $('#pPosTabs').innerHTML = [['all', 'All'], ['G', 'GK'], ['D', 'DEF'], ['M', 'MID'], ['A', 'ATT'], ['W', 'Wildcards']].map(([v, t]) => `<button data-pp="${v}" class="${pPos === v ? 'on' : ''}">${t}</button>`).join('');
+  const list = L.players.filter(p => (pClub === 'all' || p.club === pClub) && (pPos === 'all' || (pPos === 'W' ? p.wildcard : p.pos === pPos)) && p.name.toLowerCase().includes(pQ)).sort((a, b) => a.name.localeCompare(b.name));
   $('#playerGrid').innerHTML = list.length ? list.map(playerCard).join('') : '<div class="empty">No players match that search.</div>';
 }
 
@@ -393,12 +393,20 @@ function observe() {
   if (!io || RM) $$('.bar i').forEach(b => b.style.width = b.dataset.w + '%');
 }
 
+/* home notices: snow (wildcards) and glow (results) replay on hover and each time they scroll into view */
+$('.wnote').insertAdjacentHTML('beforeend', FLAKES);
+const noteFx = el => { el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); };
+const nio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => en.isIntersecting && noteFx(en.target)), { threshold: .9 }) : null;
+for (const n of $$('.note')) { n.addEventListener('mouseenter', () => noteFx(n)); nio?.observe(n); }
+
 /* ============ router ============ */
 const VIEWS = { home: renderHome, matches: renderMatches, standings: renderStandings, clubs: renderClubs, players: renderPlayers, stats: renderStats, music: () => {} };
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'home';
   let v = h, arg;
   if (h.startsWith('club-')) { v = 'club'; arg = h.slice(5); }
+  else if (h === 'wildcards') { v = 'players'; pPos = 'W'; pClub = 'all'; pQ = ''; $('#pSearch').value = ''; } // home notice: wildcard cards only
+  else if (/^standings-md\d+$/.test(h)) { v = 'standings'; snap = h.slice(12); } // home notice: that matchday's table
   else if (!VIEWS[h]) v = 'home';
   if (modal.classList.contains('open')) closeModal();
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
