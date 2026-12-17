@@ -440,7 +440,8 @@ if (window.WD_UPDATED) $('#updated').textContent = 'Results updated ' + new Date
 /* ============ hero slideshow ============
    Each photo stays fully on screen for HOLD_MS, then the next fades in over FADE_MS (match the .hs transition in style.css).
    Only the next photo is downloaded, a few seconds before its turn; it only advances while Home is on screen. */
-const HERO_IMGS = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11].map(n => `assets/img/${n}.jpg`);
+const HERO_V = 2; // raise this (and the ?v= on the first photo in index.html) after replacing a photo, so browsers fetch the new one
+const HERO_IMGS = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11].map(n => `assets/img/${n}.jpg?v=${HERO_V}`);
 const HOLD_MS = 10000, FADE_MS = 6000;
 (() => {
   const bg = $('#heroBg'); if (!bg || RM || HERO_IMGS.length < 2) return;
