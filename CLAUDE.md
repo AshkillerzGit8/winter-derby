@@ -89,6 +89,7 @@ Timed signings: add `entry: "2026-12-11T00:00:00+05:30"` and the player stays hi
 (page reloads itself if left open). Without `lineups`, they only get appearances for matches after `entry`.
 `wildcard: true` shows the WINTER WILDCARD label and the ice hover effect.
 `inactive: true` takes a player off the club page, the admin squad lists and default lineups, but keeps them on the Players tab and in the data (Shourya, kept for a later move). Remove the flag to bring them back.
+`hidden: true` takes a player off the Players tab and their club's squad list only. Their stats, lineups, sub lines and match events still count and still show on match pages and leaderboards (Parshv and Sumedh, hidden for now). Remove the flag to show them again.
 
 Substitutions live in `data/league.js` → `subs`, one line per matchday swap: `{ md: 2, in: "leon", out: "rohan" }`.
 `in` plays that matchday for `out`'s club (so Parshv counts for Frost United on MD3 while his club stays North Pole FC).

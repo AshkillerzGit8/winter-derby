@@ -108,8 +108,9 @@ window.WD_LEAGUE = {
     /* Winter Wildcards: hidden on the site until `entry` (IST), then shown with the WINTER WILDCARD label.
        They only get default appearances for matches that kick off after their entry. */
     { id: "leon",       name: "Leon",       club: "merry-mavricks",   pos: "A", element: "snow" },
-    { id: "parshv",     name: "Parshv",     club: "north-pole-fc",    pos: "A", element: "snow", wildcard: true, entry: "2026-12-11T00:00:00+05:30" },
-    { id: "sumedh",     name: "Sumedh",     club: "north-pole-fc",    pos: "A", element: "fire", wildcard: true, entry: "2026-12-16T00:00:00+05:30" }
+    /* hidden: true = off the Players tab and the club squad list for now; stats, lineups and sub lines still count */
+    { id: "parshv",     name: "Parshv",     club: "north-pole-fc",    pos: "A", element: "snow", wildcard: true, entry: "2026-12-11T00:00:00+05:30", hidden: true },
+    { id: "sumedh",     name: "Sumedh",     club: "north-pole-fc",    pos: "A", element: "fire", wildcard: true, entry: "2026-12-16T00:00:00+05:30", hidden: true }
   ],
 
   /* Substitutions by matchday: `in` plays that matchday in place of `out`, for `out`'s club.

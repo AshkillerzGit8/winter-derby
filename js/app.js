@@ -270,7 +270,7 @@ function renderClub(id) {
   const c = CLUB[id]; if (!c) { location.hash = 'clubs'; return; }
   const r = TABLE.find(t => t.id === id), s = CS.find(x => x.id === id);
   const ms = M.filter(m => m.home === id || m.away === id);
-  const sq = squad(id).sort((a, b) => 'GDMA'.indexOf(a.pos) - 'GDMA'.indexOf(b.pos));
+  const sq = squad(id).filter(p => !p.hidden).sort((a, b) => 'GDMA'.indexOf(a.pos) - 'GDMA'.indexOf(b.pos));
   const big = s.big ? `${s.big.f}–${s.big.a} v ${CLUB[s.big.vs].short}` : '–';
   $('#v-club').innerHTML = `
   <div class="chero" style="--c1:${esc(c.colors.deep)};--c2:${esc(c.colors.primary)}"><div class="wrap">
@@ -297,7 +297,7 @@ let pClub = 'all', pPos = 'all', pQ = '';
 function renderPlayers() {
   $('#pClubTabs').innerHTML = `<button data-pc="all" class="${pClub === 'all' ? 'on' : ''}">All</button>` + L.clubs.map(c => `<button data-pc="${esc(c.id)}" class="${pClub === c.id ? 'on' : ''}" title="${esc(c.name)}">${crest(c.id)}<span class="sr">${esc(c.name)}</span></button>`).join('');
   $('#pPosTabs').innerHTML = [['all', 'All'], ['G', 'GK'], ['D', 'DEF'], ['M', 'MID'], ['A', 'ATT'], ['W', 'Wildcards']].map(([v, t]) => `<button data-pp="${v}" class="${pPos === v ? 'on' : ''}">${t}</button>`).join('');
-  const list = L.players.filter(p => (pClub === 'all' || p.club === pClub) && (pPos === 'all' || (pPos === 'W' ? p.wildcard : p.pos === pPos)) && p.name.toLowerCase().includes(pQ)).sort((a, b) => a.name.localeCompare(b.name));
+  const list = L.players.filter(p => !p.hidden && (pClub === 'all' || p.club === pClub) && (pPos === 'all' || (pPos === 'W' ? p.wildcard : p.pos === pPos)) && p.name.toLowerCase().includes(pQ)).sort((a, b) => a.name.localeCompare(b.name));
   $('#playerGrid').innerHTML = list.length ? list.map(playerCard).join('') : '<div class="empty">No players match that search.</div>';
 }
 
