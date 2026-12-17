@@ -167,7 +167,7 @@ h3{font-size:28px}
   linear-gradient(180deg,rgba(8,30,15,.5),rgba(8,30,15,.78))}
 @keyframes drift{to{transform:scale(1.12) translateX(-1.5%)}}
 /* slideshow layers: one shows (.on), the next fades in over it (timing in app.js) */
-.hero-bg .hs{position:absolute;inset:0;background:center 40%/cover no-repeat;opacity:0;transition:opacity 3s ease-in-out}
+.hero-bg .hs{position:absolute;inset:0;background:center 40%/cover no-repeat;opacity:0;transition:opacity 6s ease-in-out}
 .hero-bg .hs.on{opacity:1}
 /* centred title block: kicker, one-line wordmark, meta, buttons, notice */
 .hero .wrap{display:grid;justify-items:center;width:100%;padding-top:56px;padding-bottom:56px}
