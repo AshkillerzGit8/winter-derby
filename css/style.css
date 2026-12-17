@@ -152,7 +152,6 @@ h3{font-size:28px}
 .phero::before{content:"";position:absolute;inset:0;z-index:-1;background:url(../assets/img/crowd.jpg) center 35%/cover;opacity:.35;
   -webkit-mask:linear-gradient(180deg,#000 10%,transparent 95%);mask:linear-gradient(180deg,#000 10%,transparent 95%)}
 .phero h1{font-size:clamp(56px,9vw,112px)}
-.phero .chev{position:absolute;right:max(4vw,16px);top:50%;width:clamp(120px,18vw,240px);transform:translateY(-50%);opacity:.18}
 
 /* ---------- home hero ---------- */
 .hero{position:relative;min-height:min(820px,calc(100vh - var(--nav)));display:grid;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
