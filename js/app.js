@@ -393,8 +393,7 @@ function observe() {
   if (!io || RM) $$('.bar i').forEach(b => b.style.width = b.dataset.w + '%');
 }
 
-/* home notices: snow (wildcards) and glow (results) replay on hover and each time they scroll into view */
-$('.wnote').insertAdjacentHTML('beforeend', FLAKES);
+/* home notice: its glow replays on hover and each time it scrolls into view */
 const noteFx = el => { el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); };
 const nio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => en.isIntersecting && noteFx(en.target)), { threshold: .9 }) : null;
 for (const n of $$('.note')) { n.addEventListener('mouseenter', () => noteFx(n)); nio?.observe(n); }
@@ -410,6 +409,7 @@ function route() {
   let v = h, arg;
   if (h.startsWith('club-')) { v = 'club'; arg = h.slice(5); }
   else if (h === 'wildcards') { v = 'players'; pPos = 'W'; pClub = 'all'; pQ = ''; $('#pSearch').value = ''; } // home notice: wildcard cards only
+  else if (/^matches-md\d+$/.test(h)) { v = 'matches'; mdSel = h.slice(10); clubSel = 'all'; } // home notice: that matchday's matches
   else if (/^standings-md\d+$/.test(h)) { v = 'standings'; snap = h.slice(12); } // home notice: that matchday's table
   else if (!VIEWS[h]) v = 'home';
   if (modal.classList.contains('open')) closeModal();
