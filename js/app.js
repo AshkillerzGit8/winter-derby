@@ -430,20 +430,13 @@ $('#burger').addEventListener('click', () => { const o = $('#menu').classList.to
 $('#footCrests').innerHTML = L.clubs.map(c => `<a href="#club-${esc(c.id)}" title="${esc(c.name)}">${crest(c.id)}</a>`).join('');
 if (window.WD_UPDATED) $('#updated').textContent = 'Results updated ' + new Date(window.WD_UPDATED).toLocaleString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' IST.';
 
-/* ============ hero video + intro ============ */
-const hv = $('#heroVid'), hVid = hv.querySelector('video');
-const HOLD = 5.0; // seconds: the frame where the full logo glows
-const holdHero = () => { const go = () => { hVid.currentTime = HOLD; }; hVid.readyState >= 1 ? go() : hVid.addEventListener('loadedmetadata', go, { once: true }); };
-function playHero() { if (RM) return holdHero(); hVid.currentTime = 0; hVid.play().catch(holdHero); }
-hVid.addEventListener('timeupdate', () => { if (hVid.currentTime >= HOLD) { hVid.pause(); } });
-hv.addEventListener('click', playHero);
-
+/* ============ intro ============ */
 const intro = $('#intro'), iVid = $('#introVid');
 function endIntro() {
   if (intro.hidden) return;
   store.set('wdIntro', '1'); intro.classList.add('out');
   setTimeout(() => { intro.hidden = true; }, 900);
-  replaySplits($('#v-home')); holdHero();
+  replaySplits($('#v-home'));
 }
 const wantIntro = !RM && !store.get('wdIntro') && (!location.hash || location.hash === '#home');
 route();
@@ -486,7 +479,7 @@ if (wantIntro) {
   $('#skip').addEventListener('click', done);
   iVid.play().catch(done);
   setTimeout(done, 11000);
-} else { playHero(); }
+}
 
 /* ============ music: theme song players (one plays at a time) ============ */
 (() => {

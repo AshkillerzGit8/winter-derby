@@ -48,12 +48,12 @@ body{position:relative;min-height:100vh}
 .ambient{position:absolute;inset:0;z-index:-1;pointer-events:none;
   --wash:clamp(1100px,170vh,1800px);
   background:
-   radial-gradient(55% 240px at 50% 0,rgba(226,240,230,.16),transparent 100%),
-   radial-gradient(75% 560px at 50% -40px,rgba(27,217,54,.34),rgba(46,186,68,.14) 45%,transparent 80%),
-   radial-gradient(45% 620px at 12% 8%,rgba(56,166,74,.22),transparent 75%),
-   radial-gradient(40% 520px at 92% 4%,rgba(59,116,68,.25),transparent 75%),
+   radial-gradient(55% 240px at 50% 0,rgba(226,240,230,.10),transparent 100%),
+   radial-gradient(75% 560px at 50% -40px,rgba(27,217,54,.20),rgba(46,186,68,.08) 45%,transparent 80%),
+   radial-gradient(45% 620px at 12% 8%,rgba(56,166,74,.13),transparent 75%),
+   radial-gradient(40% 520px at 92% 4%,rgba(59,116,68,.15),transparent 75%),
    radial-gradient(140% 100% at 50% 0,transparent 50%,rgba(13,9,13,.6) 100%),
-   linear-gradient(180deg,#24873B 0%,#1E6F32 10%,#195A29 22%,#13431F 36%,#0E2E17 52%,#0F2016 66%,#0E1510 80%,#0D0D0D 92%,#0D090D 100%);
+   linear-gradient(180deg,#165123 0%,#12431E 10%,#0F3619 22%,#0D2915 36%,#0D1E12 52%,#0E1710 66%,#0D110E 80%,#0D0C0D 92%,#0D090D 100%);
   background-size:100% var(--wash);background-repeat:no-repeat}
 #snow{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55}
 
@@ -159,33 +159,32 @@ h3{font-size:28px}
 .hero-bg{position:absolute;inset:0;z-index:-1;background:url(../assets/img/hero-stadium.jpg) center 40%/cover;transform:scale(1.06);animation:drift 30s ease-in-out infinite alternate;
   -webkit-mask:linear-gradient(180deg,#000 62%,transparent 100%);mask:linear-gradient(180deg,#000 62%,transparent 100%)}
 .hero-bg::after{content:"";position:absolute;inset:0;background:
-  radial-gradient(75% 70% at 50% -10%,rgba(27,217,54,.30),rgba(46,186,68,.10) 50%,transparent 80%),
-  linear-gradient(90deg,rgba(8,30,15,.94) 0%,rgba(8,30,15,.74) 42%,rgba(8,30,15,.32) 70%,rgba(8,30,15,.68) 100%)}
+  radial-gradient(75% 70% at 50% -10%,rgba(27,217,54,.18),rgba(46,186,68,.06) 50%,transparent 80%),
+  radial-gradient(60% 55% at 50% 52%,rgba(8,30,15,.55),transparent 100%),
+  linear-gradient(180deg,rgba(8,30,15,.62),rgba(8,30,15,.82))}
 @keyframes drift{to{transform:scale(1.12) translateX(-1.5%)}}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:32px;align-items:center;width:100%;padding-top:40px;padding-bottom:40px}
-.wordmark{font:400 clamp(84px,13vw,176px)/.78 "komu-new-c",var(--d);margin:6px 0 0;letter-spacing:.005em}
+/* centred title block: kicker, one-line wordmark, meta, buttons, notice */
+.hero .wrap{display:grid;justify-items:center;width:100%;padding-top:56px;padding-bottom:56px}
+.hero-main{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:1000px}
+.wordmark{font:400 clamp(84px,11.5vw,170px)/.82 "komu-new-c",var(--d);margin:14px 0 0;letter-spacing:.005em}
 .wordmark .w{color:var(--neon);text-shadow:0 0 40px rgba(80,242,121,.35)}
-.wordmark .d{color:var(--derby);display:block;padding-left:.55em}
-.afa{font:600 18px var(--c);letter-spacing:.32em;color:var(--mute)}
-.hero .meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin:22px 0 26px;font:600 19px var(--c);color:var(--ink)}
+.wordmark .d{color:var(--derby);display:inline-block;margin-left:.2em}
+.afa{display:flex;align-items:center;gap:16px;font:600 18px var(--c);letter-spacing:.32em;color:var(--mute)}
+.afa::before,.afa::after{content:"";width:clamp(28px,6vw,64px);height:1px;background:linear-gradient(90deg,transparent,var(--neon))}
+.afa::after{transform:scaleX(-1)}
+.hero .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin:26px 0 28px;font:600 19px var(--c);color:var(--ink)}
 .hero .meta span{display:flex;align-items:center;gap:10px}
 .hero .meta em{font-style:normal;color:var(--mute);font-weight:500}
 .hero .meta .finale{color:#F2C84B;letter-spacing:.04em;text-shadow:0 0 8px rgba(242,200,75,.75),0 0 22px rgba(242,200,75,.4);animation:goldglow 2.6s ease-in-out infinite}
 @keyframes goldglow{50%{text-shadow:0 0 12px rgba(242,200,75,.95),0 0 32px rgba(242,200,75,.6)}}
 @media (prefers-reduced-motion:reduce){.hero .meta .finale{animation:none}}
-.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
-.hero-vid{position:relative;justify-self:center;height:min(640px,72vh);aspect-ratio:9/16;cursor:pointer}
-.hero-vid video{width:100%;height:100%;object-fit:cover;filter:saturate(1.2) brightness(1.25);transform:scale(1.3);
-  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 45%,rgba(0,0,0,.6) 70%,transparent 100%);
-  mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 45%,rgba(0,0,0,.6) 70%,transparent 100%)}
-.hero-vid::after{content:"";position:absolute;left:10%;right:10%;bottom:6%;height:10%;background:radial-gradient(closest-side,rgba(80,242,121,.25),transparent);filter:blur(10px);z-index:-1}
-.hero-vid .replay{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font:600 14px var(--c);letter-spacing:.08em;color:var(--dim);opacity:0;transition:opacity .3s;min-height:44px;padding:0 12px}
-.hero-vid:hover .replay{opacity:1}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.hero .notes{width:min(500px,100%);text-align:left}
 @media(max-width:860px){
   .hero{min-height:0}
-  .hero .wrap{grid-template-columns:1fr;gap:0}
-  .hero-vid{order:-1;height:min(360px,46vh);margin-bottom:-20px}
-  .wordmark .d{padding-left:.4em}
+  .hero .wrap{padding-top:44px;padding-bottom:44px}
+  .wordmark{font-size:clamp(84px,24vw,150px)}
+  .wordmark .d{display:block;margin-left:0}
 }
 
 /* countdown strip */
