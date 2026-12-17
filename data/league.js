@@ -128,6 +128,7 @@ window.WD_LEAGUE = {
     { md: 2, in: "nihar",  out: "vedant"   },  // per the MD2 scoresheets: Nihar played, Vedant did not
     { md: 2, back: "bhailu",              from: "2026-12-12T06:00:00+05:30" },
     { md: 3, in: "parshv", out: "dipanshu" },
-    { md: 3, in: "sumedh", out: "parshv"   }
+    { md: 3, in: "sumedh", out: "parshv"   },
+    { md: 3,               out: "manav"    }
   ]
 };
