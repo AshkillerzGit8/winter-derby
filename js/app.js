@@ -439,26 +439,40 @@ if (window.WD_UPDATED) $('#updated').textContent = 'Results updated ' + new Date
 
 /* ============ hero slideshow ============
    Each photo stays fully on screen for HOLD_MS, then the next fades in over FADE_MS (match the .hs transition in style.css).
-   Only the next photo is downloaded, a few seconds before its turn; it only advances while Home is on screen. */
-const HERO_V = 2; // raise this (and the ?v= on the first photo in index.html) after replacing a photo, so browsers fetch the new one
+   Only the next photo is downloaded, a few seconds before its turn; it only advances while Home is on screen.
+   Order is random: each visit starts on a random photo, and the order is reshuffled after every HERO_SHUFFLE_EVERY full rounds
+   (never the same photo twice in a row at the changeover). */
+const HERO_V = 2; // raise this after replacing a photo, so browsers fetch the new one
 const HERO_IMGS = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11].map(n => `assets/img/${n}.jpg?v=${HERO_V}`);
-const HOLD_MS = 10000, FADE_MS = 6000;
+const HOLD_MS = 10000, FADE_MS = 6000, HERO_SHUFFLE_EVERY = 2;
 (() => {
-  const bg = $('#heroBg'); if (!bg || RM || HERO_IMGS.length < 2) return;
-  const layers = $$('.hs', bg); let cur = 0, idx = 0, pre = null;
-  const preload = () => { pre = new Image(); pre.src = HERO_IMGS[(idx + 1) % HERO_IMGS.length]; };
+  const bg = $('#heroBg'); if (!bg) return;
+  const layers = $$('.hs', bg);
+  const shuffle = avoid => {
+    const a = HERO_IMGS.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; }
+    if (a.length > 1 && a[0] === avoid) [a[0], a[1]] = [a[1], a[0]];
+    return a;
+  };
+  let order = shuffle(), pos = 0, rounds = 0, cur = 0, pre = null, upcoming = null;
+  layers[0].style.backgroundImage = `url("${order[0]}")`; // random first photo
+  if (RM || HERO_IMGS.length < 2) return;
+  const advance = () => { // step to the next photo; at the end of a round start again, reshuffling every HERO_SHUFFLE_EVERY rounds
+    if (++pos >= order.length) { pos = 0; if (++rounds % HERO_SHUFFLE_EVERY === 0) order = shuffle(order[order.length - 1]); }
+    return order[pos];
+  };
+  const preload = () => { upcoming = advance(); pre = new Image(); pre.src = upcoming; };
   function next() {
     if (document.hidden || !$('#v-home').classList.contains('on')) return setTimeout(next, 2000); // wait until Home is visible
-    const n = (idx + 1) % HERO_IMGS.length;
     const show = () => {
       const nl = layers[1 - cur];
-      nl.style.backgroundImage = `url("${HERO_IMGS[n]}")`;
+      nl.style.backgroundImage = `url("${upcoming}")`;
       nl.classList.add('on'); layers[cur].classList.remove('on');
-      cur = 1 - cur; idx = n;
+      cur = 1 - cur;
       setTimeout(preload, FADE_MS);
       setTimeout(next, FADE_MS + HOLD_MS);
     };
-    const skip = () => { idx = n; preload(); setTimeout(next, 500); }; // missing or broken photo: move on to the one after
+    const skip = () => { preload(); setTimeout(next, 500); }; // missing or broken photo: move on to the one after
     if (pre.complete) return pre.naturalWidth ? show() : skip();
     pre.onload = show; pre.onerror = skip;
   }
