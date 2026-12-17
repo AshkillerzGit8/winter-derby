@@ -437,6 +437,34 @@ $('#burger').addEventListener('click', () => { const o = $('#menu').classList.to
 $('#footCrests').innerHTML = L.clubs.map(c => `<a href="#club-${esc(c.id)}" title="${esc(c.name)}">${crest(c.id)}</a>`).join('');
 if (window.WD_UPDATED) $('#updated').textContent = 'Results updated ' + new Date(window.WD_UPDATED).toLocaleString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' IST.';
 
+/* ============ hero slideshow ============
+   Each photo stays fully on screen for HOLD_MS, then the next fades in over FADE_MS (match the .hs transition in style.css).
+   Only the next photo is downloaded, a few seconds before its turn; it only advances while Home is on screen. */
+const HERO_IMGS = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11].map(n => `assets/img/${n}.jpg`);
+const HOLD_MS = 15000, FADE_MS = 3000;
+(() => {
+  const bg = $('#heroBg'); if (!bg || RM || HERO_IMGS.length < 2) return;
+  const layers = $$('.hs', bg); let cur = 0, idx = 0, pre = null;
+  const preload = () => { pre = new Image(); pre.src = HERO_IMGS[(idx + 1) % HERO_IMGS.length]; };
+  function next() {
+    if (document.hidden || !$('#v-home').classList.contains('on')) return setTimeout(next, 2000); // wait until Home is visible
+    const n = (idx + 1) % HERO_IMGS.length;
+    const show = () => {
+      const nl = layers[1 - cur];
+      nl.style.backgroundImage = `url("${HERO_IMGS[n]}")`;
+      nl.classList.add('on'); layers[cur].classList.remove('on');
+      cur = 1 - cur; idx = n;
+      setTimeout(preload, FADE_MS);
+      setTimeout(next, FADE_MS + HOLD_MS);
+    };
+    const skip = () => { idx = n; preload(); setTimeout(next, 500); }; // missing or broken photo: move on to the one after
+    if (pre.complete) return pre.naturalWidth ? show() : skip();
+    pre.onload = show; pre.onerror = skip;
+  }
+  setTimeout(preload, HOLD_MS - 5000);
+  setTimeout(next, HOLD_MS);
+})();
+
 /* ============ intro ============ */
 const intro = $('#intro'), iVid = $('#introVid');
 function endIntro() {

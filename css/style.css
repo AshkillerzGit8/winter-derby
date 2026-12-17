@@ -159,13 +159,16 @@ h3{font-size:28px}
 
 /* ---------- home hero ---------- */
 .hero{position:relative;min-height:min(820px,calc(100vh - var(--nav)));display:grid;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
-.hero-bg{position:absolute;inset:0;z-index:-1;background:url(../assets/img/hero-stadium.jpg) center 40%/cover;transform:scale(1.06);animation:drift 30s ease-in-out infinite alternate;
+.hero-bg{position:absolute;inset:0;z-index:-1;background:#0D1E12;transform:scale(1.06);animation:drift 30s ease-in-out infinite alternate;
   -webkit-mask:linear-gradient(180deg,#000 62%,transparent 100%);mask:linear-gradient(180deg,#000 62%,transparent 100%)}
 .hero-bg::after{content:"";position:absolute;inset:0;background:
   radial-gradient(75% 70% at 50% -10%,rgba(27,217,54,.18),rgba(46,186,68,.06) 50%,transparent 80%),
-  radial-gradient(60% 55% at 50% 52%,rgba(8,30,15,.55),transparent 100%),
-  linear-gradient(180deg,rgba(8,30,15,.62),rgba(8,30,15,.82))}
+  radial-gradient(60% 55% at 50% 52%,rgba(8,30,15,.5),transparent 100%),
+  linear-gradient(180deg,rgba(8,30,15,.5),rgba(8,30,15,.78))}
 @keyframes drift{to{transform:scale(1.12) translateX(-1.5%)}}
+/* slideshow layers: one shows (.on), the next fades in over it (timing in app.js) */
+.hero-bg .hs{position:absolute;inset:0;background:center 40%/cover no-repeat;opacity:0;transition:opacity 3s ease-in-out}
+.hero-bg .hs.on{opacity:1}
 /* centred title block: kicker, one-line wordmark, meta, buttons, notice */
 .hero .wrap{display:grid;justify-items:center;width:100%;padding-top:56px;padding-bottom:56px}
 .hero-main{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:1000px}
