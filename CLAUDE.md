@@ -102,6 +102,7 @@ Goals, assists, cards and MOTM by a sub count for the club they played for that 
 
 ## Design rules (if asked to change the look)
 - Dark Winter Derby palette: `#0D090D` ground, `#50F279` neon green, `#38A654` / `#2C733D` greens, `#F2F2F2` text, grey `#8C8C8F` for "DERBY", gold `#F2C84B` for captain and MOTM.
+- Page background (`.ambient` in style.css): a green "floodlight" wash lit at the top of the page that fades light → dark down to the `#0D090D` ground (scrolls with the page). The home hero photo has a matching green tint and fades into it.
 - Fonts are self-hosted in `assets/fonts`: Teko (display), Barlow Condensed (labels), Barlow (text).
 - Routing is hash-based (`#matches`, `#club-frost-united` …) so it works on GitHub Pages and from a double-clicked file.
 - Escape any data before it goes into HTML (`esc()` in app.js).

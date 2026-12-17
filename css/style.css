@@ -40,12 +40,21 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-/* ---------- ambient background ---------- */
-.ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;
+/* ---------- ambient background ----------
+   Lit at the top of the page, flowing light → dark as you scroll (like a stadium floodlight wash):
+   pale mist → neon #1BD936 glow → #38A64A → #2C733D → deep green → slate → #0D090D ground.
+   Anchored to the page (scrolls with it); below the wash the body's #0D090D takes over seamlessly. */
+body{position:relative;min-height:100vh}
+.ambient{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  --wash:clamp(1100px,170vh,1800px);
   background:
-   radial-gradient(1200px 600px at 85% -10%,rgba(80,242,121,.10),transparent 60%),
-   radial-gradient(900px 700px at -10% 30%,rgba(35,140,72,.10),transparent 60%),
-   linear-gradient(180deg,#0D090D 0%,#0A120E 60%,#0D090D 100%)}
+   radial-gradient(55% 240px at 50% 0,rgba(226,240,230,.16),transparent 100%),
+   radial-gradient(75% 560px at 50% -40px,rgba(27,217,54,.34),rgba(46,186,68,.14) 45%,transparent 80%),
+   radial-gradient(45% 620px at 12% 8%,rgba(56,166,74,.22),transparent 75%),
+   radial-gradient(40% 520px at 92% 4%,rgba(59,116,68,.25),transparent 75%),
+   radial-gradient(140% 100% at 50% 0,transparent 50%,rgba(13,9,13,.6) 100%),
+   linear-gradient(180deg,#24873B 0%,#1E6F32 10%,#195A29 22%,#13431F 36%,#0E2E17 52%,#0F2016 66%,#0E1510 80%,#0D0D0D 92%,#0D090D 100%);
+  background-size:100% var(--wash);background-repeat:no-repeat}
 #snow{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55}
 
 /* ---------- intro (trophy reveal video) ---------- */
@@ -147,10 +156,11 @@ h3{font-size:28px}
 
 /* ---------- home hero ---------- */
 .hero{position:relative;min-height:min(820px,calc(100vh - var(--nav)));display:grid;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
-.hero-bg{position:absolute;inset:0;z-index:-1;background:url(../assets/img/hero-stadium.jpg) center 40%/cover;transform:scale(1.06);animation:drift 30s ease-in-out infinite alternate}
+.hero-bg{position:absolute;inset:0;z-index:-1;background:url(../assets/img/hero-stadium.jpg) center 40%/cover;transform:scale(1.06);animation:drift 30s ease-in-out infinite alternate;
+  -webkit-mask:linear-gradient(180deg,#000 62%,transparent 100%);mask:linear-gradient(180deg,#000 62%,transparent 100%)}
 .hero-bg::after{content:"";position:absolute;inset:0;background:
-  linear-gradient(90deg,rgba(13,9,13,.96) 0%,rgba(13,9,13,.78) 42%,rgba(13,9,13,.35) 70%,rgba(13,9,13,.7) 100%),
-  linear-gradient(0deg,#0D090D 0%,transparent 35%)}
+  radial-gradient(75% 70% at 50% -10%,rgba(27,217,54,.30),rgba(46,186,68,.10) 50%,transparent 80%),
+  linear-gradient(90deg,rgba(8,30,15,.94) 0%,rgba(8,30,15,.74) 42%,rgba(8,30,15,.32) 70%,rgba(8,30,15,.68) 100%)}
 @keyframes drift{to{transform:scale(1.12) translateX(-1.5%)}}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:32px;align-items:center;width:100%;padding-top:40px;padding-bottom:40px}
 .wordmark{font:400 clamp(84px,13vw,176px)/.78 "komu-new-c",var(--d);margin:6px 0 0;letter-spacing:.005em}
