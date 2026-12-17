@@ -382,7 +382,14 @@ function splitText(root = document) {
     el.innerHTML = el.textContent.split(' ').map(w => `<span class="wd">${[...w].map(ch => `<span class="ch" style="--i:${i++}">${esc(ch)}</span>`).join('')}</span>`).join(' ');
   }
 }
-function replaySplits(view) { for (const el of $$('.split', view)) { el.classList.remove('split'); void el.offsetWidth; el.classList.add('split'); } }
+function replaySplits(view) { for (const el of $$('.split', view)) { el.classList.remove('split', 'settled'); void el.offsetWidth; el.classList.add('split'); } }
+/* when the last letter of a split title lands, drop its clip so the glow isn't cut into a box */
+document.addEventListener('animationend', e => {
+  if (e.animationName !== 'rise') return;
+  const s = e.target.closest('.split');
+  const chs = s ? s.querySelectorAll('.ch') : [];
+  if (chs.length && e.target === chs[chs.length - 1]) s.classList.add('settled');
+});
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
   if (!en.isIntersecting) return;
   en.target.classList.add('in'); io.unobserve(en.target);

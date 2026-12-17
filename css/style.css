@@ -139,7 +139,11 @@ h3{font-size:28px}
 .rv.in{opacity:1;transform:none}
 .split .ch{display:inline-block;transform:translateY(105%);opacity:0;animation:rise .7s cubic-bezier(.2,.9,.25,1.1) forwards;animation-delay:calc(var(--i) * 45ms + var(--d0,0ms))}
 .split .wd,[data-split] .wd{white-space:nowrap}
-.split .wd{display:inline-block;overflow:hidden;padding-bottom:.06em;vertical-align:bottom}
+/* while the letters rise, clip only the bottom edge (letters come up from below) so the glow is never boxed in;
+   once the last letter lands (.settled, set in app.js) the clip comes off completely */
+.split .wd{display:inline-block;padding-bottom:.06em;vertical-align:bottom;clip-path:inset(-1em -1em 0 -1em)}
+.split.settled .wd{clip-path:none}
+@media (prefers-reduced-motion:reduce){.split .ch{opacity:1;transform:none}.split .wd{clip-path:none}}
 @keyframes rise{60%{opacity:1;text-shadow:0 0 22px rgba(80,242,121,.9)}to{transform:none;opacity:1}}
 
 /* view switching */
