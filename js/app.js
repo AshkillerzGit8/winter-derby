@@ -14,10 +14,13 @@ const store = { get(k) { try { return sessionStorage.getItem(k) } catch { return
    Preview a later date with ?preview=2026-12-16 in the URL (before the #). */
 const NOW = Date.parse(new URLSearchParams(location.search).get('preview') || '') || Date.now();
 const joinedBy = (p, t) => !p.entry || Date.parse(p.entry) <= t;
-/* Substitutions by matchday (L.subs). Marks show from the day after the previous matchday
+/* Substitutions by matchday (L.subs). SUB_IN = bench players (listed `in` for their own club): they only play when listed.
+   A player lent to another club for a matchday keeps their normal appearances on the other matchdays. Marks show from the day after the previous matchday
    until midnight at the end of the day after this one (IST). */
 const ALL = Object.fromEntries(L.players.map(p => [p.id, p]));
-const SUBS = (L.subs || []).filter(s => !s.from || Date.parse(s.from) <= NOW), SUB_IN = new Set(SUBS.map(s => s.in).filter(Boolean)), DAY = 864e5;
+/* short matchday name: "MD1", or the matchday's `short` in data/league.js ("THE FINALE") */
+const mdName = n => L.season.matchdays.find(d => d.id === n)?.short || 'MD' + n;
+const SUBS = (L.subs || []).filter(s => !s.from || Date.parse(s.from) <= NOW), SUB_IN = new Set(SUBS.filter(s => s.in && ALL[s.in]?.club === ALL[s.out]?.club).map(s => s.in)), DAY = 864e5;
 const mdT = n => Date.parse((L.season.matchdays.find(d => d.id === n)?.date || '') + 'T00:00:00+05:30');
 const subWin = n => { const i = L.season.matchdays.findIndex(d => d.id === n), prev = L.season.matchdays[i - 1]; return [prev ? mdT(prev.id) + DAY : -Infinity, mdT(n) + 2 * DAY]; };
 const subNow = SUBS.filter(s => { const [a, b] = subWin(s.md); return NOW >= a && NOW < b; });
@@ -37,12 +40,12 @@ const fDay = iso => new Date(iso).toLocaleDateString('en-GB', { timeZone: TZ, we
 const crest = (id, cls = 'crest', size) => `<img class="${cls}" src="${esc(CLUB[id]?.crest)}" alt="${esc(CLUB[id]?.name)}"${size ? ` width="${size}" height="${size}"` : ''} loading="lazy">`;
 /* default lineup: squad minus anyone subbed out that matchday, plus the subs coming in */
 const lineupFor = (cid, m) => { const t = Date.parse(m.kickoff), today = SUBS.filter(s => s.md === m.md);
-  return L.players.filter(p => joinedBy(p, t) && (SUB_IN.has(p.id) ? today.some(s => s.in === p.id) && clubAt(p.id, m.md) === cid : p.club === cid && !p.inactive && !today.some(s => s.out === p.id))).map(p => p.id); };
+  return L.players.filter(p => joinedBy(p, t) && (today.some(s => s.in === p.id) ? clubAt(p.id, m.md) === cid : !SUB_IN.has(p.id) && p.club === cid && !p.inactive && !today.some(s => s.out === p.id))).map(p => p.id); };
 const subMark = p => {
   const i = subNow.filter(s => s.in === p.id || s.back === p.id).sort((a, b) => b.md - a.md)[0];
   const o = subNow.filter(s => s.out === p.id).sort((a, b) => b.md - a.md)[0];
-  if (i && !(o && o.md > i.md)) { const cid = i.back ? p.club : ALL[i.out]?.club; return `<em class="subm" title="${i.back ? 'Back' : 'Sub'} on MD${i.md} for ${esc(CLUB[cid]?.name)}">SUB<i></i>${cid !== p.club ? crest(cid, 'screst') : ''}</em>`; }
-  return o ? `<em class="subm out" title="Sits out MD${o.md}"><i></i></em>` : '';
+  if (i && !(o && o.md > i.md)) { const cid = i.back ? p.club : ALL[i.out]?.club; return `<em class="subm" title="${i.back ? 'Back' : 'Sub'} for ${esc(CLUB[cid]?.name)} · ${esc(mdName(i.md))}">SUB<i></i>${cid !== p.club ? crest(cid, 'screst') : ''}</em>`; }
+  return o ? `<em class="subm out" title="Sits out ${esc(mdName(o.md))}"><i></i></em>` : '';
 };
 const pname = id => esc(PLAYER[id]?.name || id || '');
 // "10th December" from a matchday's date
@@ -136,7 +139,7 @@ function matchCard(m, extraCls = '') {
   const scorers = side => (m.goals || []).filter(g => g.team === side).map(g => `${pname(g.player)}${g.og ? ' (OG)' : ''}${g.min ? ` ${esc(g.min)}′` : ''}`).join('<br>');
   const sc = (m.goals || []).length ? `<div class="scorers"><div>${scorers('home')}</div><div>${scorers('away')}</div></div>` : '';
   return `<article class="match glass sweep ${extraCls}" data-m="${esc(m.id)}" tabindex="0" role="button" aria-label="${esc(CLUB[m.home]?.name)} v ${esc(CLUB[m.away]?.name)}">
-    <div class="top"><span>MD${esc(m.md)} · ${esc(fDay(m.kickoff))}</span><span class="rt">${tag}${!fin && !isLive(m) ? `<span class="ko">${esc(fTime(m.kickoff))}</span>` : ''}</span></div>
+    <div class="top"><span>${esc(mdName(m.md))} · ${esc(fDay(m.kickoff))}</span><span class="rt">${tag}${!fin && !isLive(m) ? `<span class="ko">${esc(fTime(m.kickoff))}</span>` : ''}</span></div>
     ${row('home')}${row('away')}${sc}</article>`;
 }
 
@@ -213,7 +216,7 @@ function renderHome() {
 
 let mdSel = 'all', clubSel = 'all';
 function renderMatches() {
-  $('#mdTabs').innerHTML = [['all', 'All'], ...L.season.matchdays.map(d => [String(d.id), 'MD' + d.id])].map(([v, t]) => `<button data-md="${v}" class="${mdSel === v ? 'on' : ''}">${t}</button>`).join('');
+  $('#mdTabs').innerHTML = [['all', 'All'], ...L.season.matchdays.map(d => [String(d.id), mdName(d.id)])].map(([v, t]) => `<button data-md="${v}" class="${mdSel === v ? 'on' : ''}">${esc(t)}</button>`).join('');
   $('#clubTabs').innerHTML = `<button data-club="all" class="${clubSel === 'all' ? 'on' : ''}">All clubs</button>` + L.clubs.map(c => `<button data-club="${esc(c.id)}" class="${clubSel === c.id ? 'on' : ''}" title="${esc(c.name)}">${crest(c.id)}<span class="sr">${esc(c.name)}</span></button>`).join('');
   const list = M.filter(m => (mdSel === 'all' || String(m.md) === mdSel) && (clubSel === 'all' || m.home === clubSel || m.away === clubSel));
   const groups = L.season.matchdays.map(d => ({ d, ms: list.filter(m => m.md === d.id) })).filter(g => g.ms.length);
@@ -223,7 +226,7 @@ function renderMatches() {
 let snap = 'live';
 function renderStandings() {
   const mds = L.season.matchdays.filter(d => M.some(m => m.md === d.id && isFin(m)));
-  $('#snapTabs').innerHTML = `<button data-snap="live" class="${snap === 'live' ? 'on' : ''}">Live table</button>` + L.season.matchdays.map(d => `<button data-snap="${d.id}" class="${snap === String(d.id) ? 'on' : ''}" ${mds.includes(d) ? '' : 'disabled style="opacity:.4;cursor:not-allowed"'}>MD${d.id}</button>`).join('');
+  $('#snapTabs').innerHTML = `<button data-snap="live" class="${snap === 'live' ? 'on' : ''}">Live table</button>` + L.season.matchdays.map(d => `<button data-snap="${d.id}" class="${snap === String(d.id) ? 'on' : ''}" ${mds.includes(d) ? '' : 'disabled style="opacity:.4;cursor:not-allowed"'}>${esc(mdName(d.id))}</button>`).join('');
   const rows = snap === 'live' ? TABLE : standings(+snap);
   const done = M.filter(isFin).length;
   $('#snapNote').textContent = snap === 'live' ? `${done} of ${M.length} matches played` : mdDate(+snap);
@@ -241,7 +244,7 @@ function drawPosChart(mds) {
     let g = `<g font-family="Barlow Condensed" font-size="14" fill="#6E7A72">`;
     for (let p = 1; p <= 4; p++) g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(p)}" y2="${y(p)}" stroke="rgba(242,242,242,.07)"/><text x="${pad.l - 14}" y="${y(p) + 5}" text-anchor="end">${p}</text>`;
     g += `<text x="${x(0)}" y="${H - 10}" text-anchor="middle">Start</text>`;
-    L.season.matchdays.forEach((d, i) => g += `<text x="${x(i + 1)}" y="${H - 10}" text-anchor="middle">MD${d.id}</text>`);
+    L.season.matchdays.forEach((d, i) => g += `<text x="${x(i + 1)}" y="${H - 10}" text-anchor="middle">${esc(mdName(d.id))}</text>`);
     g += '</g>';
     if (!mds.length) {
       g += `<text x="${(pad.l + W - pad.r) / 2}" y="${H / 2}" text-anchor="middle" font-family="Teko" font-size="26" fill="#A4B5AA">The race starts on 10 December</text>`;
@@ -270,7 +273,9 @@ function renderClub(id) {
   const c = CLUB[id]; if (!c) { location.hash = 'clubs'; return; }
   const r = TABLE.find(t => t.id === id), s = CS.find(x => x.id === id);
   const ms = M.filter(m => m.home === id || m.away === id);
-  const sq = squad(id).filter(p => !p.hidden).sort((a, b) => 'GDMA'.indexOf(a.pos) - 'GDMA'.indexOf(b.pos));
+  /* squad, plus players from other clubs coming in for this club on the current matchday (shown with SUB + that club's crest) */
+  const loans = subNow.filter(x => x.in && PLAYER[x.in] && ALL[x.out]?.club === id && PLAYER[x.in].club !== id).map(x => PLAYER[x.in]);
+  const sq = [...squad(id), ...loans].filter((p, i, a) => !p.hidden && a.indexOf(p) === i).sort((a, b) => 'GDMA'.indexOf(a.pos) - 'GDMA'.indexOf(b.pos));
   const big = s.big ? `${s.big.f}–${s.big.a} v ${CLUB[s.big.vs].short}` : '–';
   $('#v-club').innerHTML = `
   <div class="chero" style="--c1:${esc(c.colors.deep)};--c2:${esc(c.colors.primary)}"><div class="wrap">
@@ -350,12 +355,12 @@ function playerModal(id) {
   const p = PLAYER[id]; if (!p) return;
   const s = PS[id], c = CLUB[p.club], el = L.elements[p.element];
   const sched = SUBS.filter(x => x.back === id || (!x.in || PLAYER[x.in]) && PLAYER[x.out] && (x.in === id || (x.out === id && !SUBS.some(y => y.md === x.md && y.in === id)))).sort((a, b) => a.md - b.md)
-    .map(x => x.back === id ? `MD${x.md}: back in` : x.in === id ? `MD${x.md}: in for ${pname(x.out)}${ALL[x.out].club !== p.club ? ' (' + esc(CLUB[ALL[x.out].club].name) + ')' : ''}` : `MD${x.md}: out${x.in ? ', ' + pname(x.in) + ' in' : ''}`);
+    .map(x => x.back === id ? `${esc(mdName(x.md))}: back in` : x.in === id ? `${esc(mdName(x.md))}: in for ${pname(x.out)}${ALL[x.out].club !== p.club ? ' (' + esc(CLUB[ALL[x.out].club].name) + ')' : ''}` : `${esc(mdName(x.md))}: out${x.in ? ', ' + pname(x.in) + ' in' : ''}`);
   openModal(`${p.wildcard ? '<span class="frost" aria-hidden="true"></span>' + FLAKES : ''}<div style="display:flex;gap:18px;align-items:center;margin-bottom:18px">${crest(p.club, 'crest', 84)}<div><p class="kicker" style="margin:0">${esc(L.positions[p.pos])} · <span style="color:${esc(el.color === '#8A8F96' ? '#C9CDD2' : el.color)}">${esc(el.label)}</span></p><h2 style="font-size:52px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px">${esc(p.name)}${c.captain === id ? ' <span class="tag" style="font-size:14px;vertical-align:middle">CAPTAIN</span>' : ''}${subMark(p)}${p.wildcard ? '<span class="wtag">WINTER WILDCARD</span>' : ''}</h2><a class="more" href="#club-${esc(p.club)}">${esc(c.name)}</a></div></div>
     ${sched.length ? `<p class="kicker subsched">Substitutions · ${sched.join(' · ')}</p>` : ''}
     <div class="tiles">${[['Apps', s.apps], ['Goals', s.goals, 1], ['Assists', s.assists, 1], ['G + A', s.goals + s.assists], ['Clean sheets', s.cs], ['MOTM', s.motm], ['Yellow', s.y], ['Red', s.r]].map(([l, v, hi]) => `<div class="tile${hi ? ' hi' : ''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
     <h3 style="margin:22px 0 8px">Match log</h3>
-    ${s.log.length ? `<div class="scroll"><table class="tbl"><thead><tr><th class="l">Match</th><th>Res</th><th>G</th><th>A</th></tr></thead><tbody>${s.log.map(l => { const opp = l.side === 'home' ? l.m.away : l.m.home, f = l.m.score[l.side], a = l.m.score[l.side === 'home' ? 'away' : 'home']; return `<tr><td class="l"><span class="club" style="font-size:18px">${crest(opp)}v ${esc(CLUB[opp].short)} <small style="color:var(--dim);font:500 13px var(--c)">MD${l.m.md}</small></span></td><td>${f}–${a}</td><td>${l.g}</td><td>${l.a}${l.motm ? ' ★' : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty">No matches played yet.</div>'}`, !!p.wildcard);
+    ${s.log.length ? `<div class="scroll"><table class="tbl"><thead><tr><th class="l">Match</th><th>Res</th><th>G</th><th>A</th></tr></thead><tbody>${s.log.map(l => { const opp = l.side === 'home' ? l.m.away : l.m.home, f = l.m.score[l.side], a = l.m.score[l.side === 'home' ? 'away' : 'home']; return `<tr><td class="l"><span class="club" style="font-size:18px">${crest(opp)}v ${esc(CLUB[opp].short)} <small style="color:var(--dim);font:500 13px var(--c)">${esc(mdName(l.m.md))}</small></span></td><td>${f}–${a}</td><td>${l.g}</td><td>${l.a}${l.motm ? ' ★' : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty">No matches played yet.</div>'}`, !!p.wildcard);
 }
 
 document.addEventListener('click', e => {

@@ -448,6 +448,14 @@ em.subm img.screst{width:16px;height:16px;margin-left:2px}
 .s2note .nbtn:hover{filter:brightness(1.08);box-shadow:0 0 18px rgba(155,92,255,.55)}
 .s2note:hover{box-shadow:0 0 26px rgba(80,242,121,.35),0 0 34px rgba(155,92,255,.3)}
 .s2note.play{animation:s2glow 1.8s ease-out}
+/* Player changes notice: title, then one line per change with the SUB in / out triangles */
+.pcnote{align-items:flex-end}
+.pcnote .nbody{position:relative;z-index:1;min-width:0}
+.nlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px;font:500 15px/1.25 var(--c);color:var(--mute)}
+.nlist li{display:block}
+.nlist b{color:var(--ink);font-weight:600}
+.nlist .subm{margin:0 8px 0 0;vertical-align:0}
+@media(max-width:480px){.pcnote{flex-direction:column;align-items:stretch}.pcnote .nbtn{justify-content:center}}
 @keyframes s2glow{25%{box-shadow:0 0 30px rgba(80,242,121,.5),0 0 40px rgba(155,92,255,.45)}}
 /* rounded corners on the square boxes and buttons (the angled .btn and .glass cards keep their cut corners) */
 .form i{border-radius:5px}

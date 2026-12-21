@@ -58,10 +58,10 @@ Rules:
 | `north-pole-fc` | North Pole FC | NPF |
 
 ### Player ids (pos: G goalkeeper · D defender · M midfielder · A attacker; (C) = captain)
-- **Merry Mavricks:** `vedant` A · `neel` M (C) · `rohan` A · `bhailu` D · `horace` G · `nihar` D (sub) · `leon` A
+- **Merry Mavricks:** `vedant` A · `neel` M (C) · `rohan` A · `bhailu` D · `horace` G · `nihar` D (sub) · `leon` A · `sumedh` A (wildcard from 16 Dec, moved from North Pole FC)
 - **Grinchester City:** `kartikey` D · `pratyakssh` A · `abhishek` M · `ashish` M (C) · `jay` G
 - **Frost United:** `shubh` A · `dipanshu` G (C) · `anuraag` A · `harsh` M · `dhruv` D
-- **North Pole FC:** `chaitanya` A · `aaditya` M (C) · `shourya` A (inactive) · `sharvil` D · `laksh` G · `manav` A (sub) · `parshv` A (wildcard from 11 Dec) · `sumedh` A (wildcard from 16 Dec)
+- **North Pole FC:** `chaitanya` A · `aaditya` M (C) · `shourya` A (inactive) · `sharvil` D · `laksh` G · `manav` A (sub) · `parshv` A (wildcard from 11 Dec)
 
 Spelling variants Ash may use: Pratyaksh → `pratyakssh`, Horase → `horace`, Anurag → `anuraag`, Shravil → `sharvil`, Aditya → `aaditya`.
 If a name doesn't match anyone, **ask**. Don't guess between two players.
@@ -89,11 +89,11 @@ Timed signings: add `entry: "2026-12-11T00:00:00+05:30"` and the player stays hi
 (page reloads itself if left open). Without `lineups`, they only get appearances for matches after `entry`.
 `wildcard: true` shows the WINTER WILDCARD label and the ice hover effect.
 `inactive: true` takes a player off the club page, the admin squad lists and default lineups, but keeps them on the Players tab and in the data (Shourya, kept for a later move). Remove the flag to bring them back.
-`hidden: true` takes a player off the Players tab and their club's squad list only. Their stats, lineups, sub lines and match events still count and still show on match pages and leaderboards (Parshv and Sumedh, hidden for now). Remove the flag to show them again.
+`hidden: true` takes a player off the Players tab and their club's squad list only. Their stats, lineups, sub lines and match events still count and still show on match pages and leaderboards (no one at the moment). Remove the flag to show them again.
 
 Substitutions live in `data/league.js` → `subs`, one line per matchday swap: `{ md: 2, in: "leon", out: "rohan" }`.
-`in` plays that matchday for `out`'s club (so Parshv counts for Frost United on MD3 while his club stays North Pole FC).
-A player listed as `in` anywhere only gets appearances on the matchdays they are listed for. `out` sits out that matchday only. A line with no `in` (`{ md: 3, out: "shourya" }`) just sits a player out.
+`in` plays that matchday for `out`'s club (so Nihar counts for Frost United on MD3 while his club stays Merry Mavricks).
+A player listed as `in` for their own club (a bench player) only gets appearances on the matchdays they are listed for; a player lent to another club for one matchday keeps their normal appearances elsewhere. `out` sits out that matchday only. A line with no `in` (`{ md: 3, out: "shourya" }`) just sits a player out.
 `{ md: 2, back: "vedant" }` gives a regular returning that matchday the SUB + green triangle (appearances unchanged). Add `from: "<ISO time>"` to any sub line to keep it off the site until then.
 If the squad goalkeeper is subbed out, the player coming in gets the clean sheet. `lineups` in a match still overrides all of this.
 The site shows SUB + a green triangle on the player coming in and a red triangle on the one going out,
@@ -103,6 +103,7 @@ Goals, assists, cards and MOTM by a sub count for the club they played for that 
 ## Design rules (if asked to change the look)
 - Dark Winter Derby palette: `#0D090D` ground, `#50F279` neon green, `#38A654` / `#2C733D` greens, `#F2F2F2` text, grey `#8C8C8F` for "DERBY", gold `#F2C84B` for captain and MOTM.
 - Page background (`.ambient` in style.css): a green "floodlight" wash lit at the top of the page that fades light → dark down to the `#0D090D` ground (scrolls with the page). The home hero photo has a matching green tint and fades into it. The home hero is one centred column (A.F.A PRESENTS, WINTER DERBY on one line, two lines on phones, meta, buttons, notice); there is no hero video any more.
+- Matchday 3 is shown on the site as **THE FINALE** (`label` and `short` on matchday 3 in `data/league.js` → `season.matchdays`). Other matchdays show as MD1, MD2. Data and match ids still use md 3.
 - Fonts are self-hosted in `assets/fonts`: Teko (display), Barlow Condensed (labels), Barlow (text).
 - Routing is hash-based (`#matches`, `#club-frost-united` …) so it works on GitHub Pages and from a double-clicked file.
 - Escape any data before it goes into HTML (`esc()` in app.js).

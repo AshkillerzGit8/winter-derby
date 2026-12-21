@@ -15,7 +15,7 @@ window.WD_LEAGUE = {
     matchdays: [
       { id: 1, date: "2026-12-10", label: "Matchday 1", day: "Thursday 10 December" },
       { id: 2, date: "2026-12-15", label: "Matchday 2", day: "Tuesday 15 December" },
-      { id: 3, date: "2026-12-23", label: "Matchday 3", day: "Wednesday 23 December" }
+      { id: 3, date: "2026-12-23", label: "The Finale", short: "THE FINALE", day: "Wednesday 23 December" }
     ]
   },
 
@@ -109,8 +109,8 @@ window.WD_LEAGUE = {
        They only get default appearances for matches that kick off after their entry. */
     { id: "leon",       name: "Leon",       club: "merry-mavricks",   pos: "A", element: "snow" },
     /* hidden: true = off the Players tab and the club squad list for now; stats, lineups and sub lines still count */
-    { id: "parshv",     name: "Parshv",     club: "north-pole-fc",    pos: "A", element: "snow", wildcard: true, entry: "2026-12-11T00:00:00+05:30", hidden: true },
-    { id: "sumedh",     name: "Sumedh",     club: "north-pole-fc",    pos: "A", element: "fire", wildcard: true, entry: "2026-12-16T00:00:00+05:30", hidden: true }
+    { id: "parshv",     name: "Parshv",     club: "north-pole-fc",    pos: "A", element: "snow", wildcard: true, entry: "2026-12-11T00:00:00+05:30" },
+    { id: "sumedh",     name: "Sumedh",     club: "merry-mavricks",   pos: "A", element: "fire", wildcard: true, entry: "2026-12-16T00:00:00+05:30" }
   ],
 
   /* Substitutions by matchday: `in` plays that matchday in place of `out`, for `out`'s club.
@@ -127,8 +127,10 @@ window.WD_LEAGUE = {
     { md: 2, in: "parshv", out: "manav"    },
     { md: 2, in: "nihar",  out: "vedant"   },  // per the MD2 scoresheets: Nihar played, Vedant did not
     { md: 2, back: "bhailu",              from: "2026-12-12T06:00:00+05:30" },
-    { md: 3, in: "parshv", out: "dipanshu" },
-    { md: 3, in: "sumedh", out: "parshv"   },
-    { md: 3,               out: "manav"    }
+    { md: 3, in: "parshv", out: "manav"    },  // Parshv stays with North Pole FC
+    { md: 3, in: "nihar",  out: "dipanshu" },  // Nihar plays for Frost United, Dipanshu sits out
+    { md: 3, in: "sumedh", out: "nihar"    },  // Sumedh (now a Merry Mavricks player) takes Nihar's place at Merry
+    { md: 3, in: "leon",   out: "rohan"    },  // Merry for The Finale: Neel, Bhailu, Sumedh, Leon, Vedant, Horace
+    { md: 3, back: "vedant" }                  // Vedant rotates in
   ]
 };
