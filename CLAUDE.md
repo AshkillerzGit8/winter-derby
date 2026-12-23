@@ -104,7 +104,7 @@ Goals, assists, cards and MOTM by a sub count for the club they played for that 
 - Dark Winter Derby palette: `#0D090D` ground, `#50F279` neon green, `#38A654` / `#2C733D` greens, `#F2F2F2` text, grey `#8C8C8F` for "DERBY", gold `#F2C84B` for captain and MOTM.
 - Page background (`.ambient` in style.css): a green "floodlight" wash lit at the top of the page that fades light → dark down to the `#0D090D` ground (scrolls with the page). The home hero photo has a matching green tint and fades into it. The home hero is one centred column (A.F.A PRESENTS, WINTER DERBY on one line, two lines on phones, meta, buttons, notice); there is no hero video any more.
 - Matchday 3 is shown on the site as **THE FINALE** (`label` and `short` on matchday 3 in `data/league.js` → `season.matchdays`). Other matchdays show as MD1, MD2. Data and match ids still use md 3.
-- Fonts are self-hosted in `assets/fonts`: Teko (display), Barlow Condensed (labels), Barlow (text).
+- Fonts are self-hosted in `assets/fonts`: Teko (display), Barlow Condensed (labels), Barlow (text). The home champions notice also uses Cinzel Decorative (CHAMPIONS, gold) and Mountains of Christmas (the "Grinch" club name).
 - Routing is hash-based (`#matches`, `#club-frost-united` …) so it works on GitHub Pages and from a double-clicked file.
 - Escape any data before it goes into HTML (`esc()` in app.js).
 

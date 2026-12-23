@@ -13,6 +13,8 @@
 @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:500;font-display:swap;src:url(../assets/fonts/barlow-condensed-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(../assets/fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(../assets/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Cinzel Decorative";font-style:normal;font-weight:900;font-display:swap;src:url(../assets/fonts/cinzel-decorative-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Mountains of Christmas";font-style:normal;font-weight:700;font-display:swap;src:url(../assets/fonts/mountains-of-christmas-latin-700-normal.woff2) format("woff2")}
 :root{
   color-scheme:dark;
   --bg:#0D090D; --bg2:#0A2619; --bg3:#0D4028;
@@ -448,14 +450,23 @@ em.subm img.screst{width:16px;height:16px;margin-left:2px}
 .s2note .nbtn:hover{filter:brightness(1.08);box-shadow:0 0 18px rgba(155,92,255,.55)}
 .s2note:hover{box-shadow:0 0 26px rgba(80,242,121,.35),0 0 34px rgba(155,92,255,.3)}
 .s2note.play{animation:s2glow 1.8s ease-out}
-/* Player changes notice: title, then one line per change with the SUB in / out triangles */
-.pcnote{align-items:flex-end}
-.pcnote .nbody{position:relative;z-index:1;min-width:0}
-.nlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px;font:500 15px/1.25 var(--c);color:var(--mute)}
-.nlist li{display:block}
-.nlist b{color:var(--ink);font-weight:600}
-.nlist .subm{margin:0 8px 0 0;vertical-align:0}
-@media(max-width:480px){.pcnote{flex-direction:column;align-items:stretch}.pcnote .nbtn{justify-content:center}}
+/* Champions notice: CHAMPIONS in Cinzel Decorative gold, the club in Mountains of Christmas "Grinch" green, then the awards */
+.champ{flex-direction:column;align-items:stretch;gap:14px;padding:20px 20px 18px;text-align:center;
+  background:radial-gradient(90% 70% at 50% 0,rgba(242,200,75,.14),transparent 70%),linear-gradient(#0D090D,#0D090D) padding-box,linear-gradient(120deg,#F2C84B,#8DCB3F 50%,#F2C84B) border-box;
+  border:1.5px solid transparent;box-shadow:0 0 28px rgba(242,200,75,.22),0 0 40px rgba(141,203,63,.14)}
+.champ .cbody{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.ckick{font:600 13px var(--c);letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
+.ctitle{margin-top:6px;font:900 clamp(34px,9vw,52px)/1 "Cinzel Decorative",serif;letter-spacing:.04em;
+  background:linear-gradient(180deg,#FFF1B8 0%,#F2C84B 45%,#B8862B 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(242,200,75,.45))}
+.cclub{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font:700 clamp(30px,8vw,42px)/1.05 "Mountains of Christmas",cursive;color:#8DCB3F;text-shadow:0 0 16px rgba(141,203,63,.55),0 2px 0 #24400F}
+.cclub img{width:44px;height:44px;flex:none}
+.cpts{margin-top:8px;font:500 14px var(--c);letter-spacing:.06em;color:var(--mute)}
+.awards{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid rgba(242,200,75,.25);display:grid;gap:8px;width:100%;font:500 15px/1.35 var(--c);color:var(--mute)}
+.awards b{color:var(--ink);font-weight:700}
+.awards small{font-size:13px;color:var(--dim)}
+.awards .aw{display:block;font:600 12px var(--c);letter-spacing:.2em;text-transform:uppercase;color:#F2C84B;margin-bottom:2px}
+.champ .nbtn{align-self:center;background:linear-gradient(100deg,#F2C84B,#8DCB3F);color:#0D090D;box-shadow:none}
+.champ .nbtn:hover{filter:brightness(1.08);box-shadow:0 0 18px rgba(242,200,75,.5)}
 @keyframes s2glow{25%{box-shadow:0 0 30px rgba(80,242,121,.5),0 0 40px rgba(155,92,255,.45)}}
 /* rounded corners on the square boxes and buttons (the angled .btn and .glass cards keep their cut corners) */
 .form i{border-radius:5px}
