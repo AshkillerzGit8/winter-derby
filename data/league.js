@@ -128,7 +128,8 @@ window.WD_LEAGUE = {
     { md: 2, in: "nihar",  out: "vedant"   },  // per the MD2 scoresheets: Nihar played, Vedant did not
     { md: 2, back: "bhailu",              from: "2026-12-12T06:00:00+05:30" },
     { md: 3, in: "parshv", out: "manav"    },  // Parshv stays with North Pole FC
-    { md: 3, in: "nihar",  out: "dipanshu" },  // Nihar plays for Frost United, Dipanshu sits out
+    { md: 3, in: "jay",    out: "dipanshu" },  // Jay (still a Grinchester City player) keeps goal for Frost United, Dipanshu sits out
+    { md: 3, in: "nihar",  out: "jay"      },  // Nihar keeps goal for Grinchester City in Jay's place
     { md: 3, in: "sumedh", out: "nihar"    },  // Sumedh (now a Merry Mavricks player) takes Nihar's place at Merry
     { md: 3, in: "leon",   out: "rohan"    },  // Merry for The Finale: Neel, Bhailu, Sumedh, Leon, Vedant, Horace
     { md: 3, back: "vedant" }                  // Vedant rotates in

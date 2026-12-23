@@ -273,9 +273,10 @@ function renderClub(id) {
   const c = CLUB[id]; if (!c) { location.hash = 'clubs'; return; }
   const r = TABLE.find(t => t.id === id), s = CS.find(x => x.id === id);
   const ms = M.filter(m => m.home === id || m.away === id);
-  /* squad, plus players from other clubs coming in for this club on the current matchday (shown with SUB + that club's crest) */
-  const loans = subNow.filter(x => x.in && PLAYER[x.in] && ALL[x.out]?.club === id && PLAYER[x.in].club !== id).map(x => PLAYER[x.in]);
-  const sq = [...squad(id), ...loans].filter((p, i, a) => !p.hidden && a.indexOf(p) === i).sort((a, b) => 'GDMA'.indexOf(a.pos) - 'GDMA'.indexOf(b.pos));
+  /* squad, plus players from other clubs coming in for this club on the current matchday:
+     shown with SUB, a tag for their own club, and the position of the player they replace */
+  const loans = subNow.filter(x => x.in && PLAYER[x.in] && ALL[x.out]?.club === id && PLAYER[x.in].club !== id).map(x => ({ ...PLAYER[x.in], pos: ALL[x.out].pos, loanFrom: PLAYER[x.in].club }));
+  const sq = [...squad(id), ...loans].filter((p, i, a) => !p.hidden && a.findIndex(q => q.id === p.id) === i).sort((a, b) => 'GDMA'.indexOf(a.pos) - 'GDMA'.indexOf(b.pos));
   const big = s.big ? `${s.big.f}–${s.big.a} v ${CLUB[s.big.vs].short}` : '–';
   $('#v-club').innerHTML = `
   <div class="chero" style="--c1:${esc(c.colors.deep)};--c2:${esc(c.colors.primary)}"><div class="wrap">
@@ -288,7 +289,7 @@ function renderClub(id) {
     <div>
       <div class="glass panel rv" style="margin-bottom:20px"><h3>${esc(c.name)}</h3><p class="lead" style="margin:0">${esc(c.about)}</p>${c.quote ? `<blockquote class="cquote">“${esc(c.quote)}”<cite>${esc(c.quoteBy)}</cite></blockquote>` : ''}</div>
       <div class="glass panel rv"><h3>Squad</h3><div class="scroll"><table class="tbl"><thead><tr><th class="l">Player</th><th class="l">Pos</th><th>App</th><th>G</th><th>A</th><th class="hide-s">CS</th><th class="hide-s">MOTM</th></tr></thead><tbody>
-      ${sq.map(p => { const st = PS[p.id], el = L.elements[p.element]; return `<tr data-p="${esc(p.id)}" style="cursor:pointer"><td class="l"><span class="club" style="font-size:20px"><span class="el" style="background:${esc(el.color)}" title="${esc(el.label)}"><svg><use href="#el-${esc(p.element)}"/></svg></span>${esc(p.name)}${c.captain === p.id ? ' <span class="tag" style="font-size:11px">C</span>' : ''}${subMark(p)}</span></td><td class="l" style="color:var(--mute)">${esc(L.positions[p.pos])}</td><td>${st.apps}</td><td>${st.goals}</td><td>${st.assists}</td><td class="hide-s">${st.cs}</td><td class="hide-s">${st.motm}</td></tr>`; }).join('')}
+      ${sq.map(p => { const st = PS[p.id], el = L.elements[p.element]; return `<tr data-p="${esc(p.id)}" style="cursor:pointer"><td class="l"><span class="club" style="font-size:20px"><span class="el" style="background:${esc(el.color)}" title="${esc(el.label)}"><svg><use href="#el-${esc(p.element)}"/></svg></span>${esc(p.name)}${c.captain === p.id ? ' <span class="tag" style="font-size:11px">C</span>' : ''}${p.loanFrom ? `${subMark({ ...p, club: id })} <span class="tag" style="font-size:11px" title="${esc(CLUB[p.loanFrom].name)} player">${esc(CLUB[p.loanFrom].short)}</span>` : subMark(p)}</span></td><td class="l" style="color:var(--mute)">${esc(L.positions[p.pos])}</td><td>${st.apps}</td><td>${st.goals}</td><td>${st.assists}</td><td class="hide-s">${st.cs}</td><td class="hide-s">${st.motm}</td></tr>`; }).join('')}
       </tbody></table></div></div>
     </div>
     <div class="glass panel rv"><h3>Club stats</h3><div class="tiles">

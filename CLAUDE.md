@@ -92,7 +92,7 @@ Timed signings: add `entry: "2026-12-11T00:00:00+05:30"` and the player stays hi
 `hidden: true` takes a player off the Players tab and their club's squad list only. Their stats, lineups, sub lines and match events still count and still show on match pages and leaderboards (no one at the moment). Remove the flag to show them again.
 
 Substitutions live in `data/league.js` → `subs`, one line per matchday swap: `{ md: 2, in: "leon", out: "rohan" }`.
-`in` plays that matchday for `out`'s club (so Nihar counts for Frost United on MD3 while his club stays Merry Mavricks).
+`in` plays that matchday for `out`'s club (so Jay counts for Frost United on MD3 while his club stays Grinchester City).
 A player listed as `in` for their own club (a bench player) only gets appearances on the matchdays they are listed for; a player lent to another club for one matchday keeps their normal appearances elsewhere. `out` sits out that matchday only. A line with no `in` (`{ md: 3, out: "shourya" }`) just sits a player out.
 `{ md: 2, back: "vedant" }` gives a regular returning that matchday the SUB + green triangle (appearances unchanged). Add `from: "<ISO time>"` to any sub line to keep it off the site until then.
 If the squad goalkeeper is subbed out, the player coming in gets the clean sheet. `lineups` in a match still overrides all of this.
