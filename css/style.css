@@ -466,6 +466,10 @@ em.subm img.screst{width:16px;height:16px;margin-left:2px}
 .awards small{font-size:13px;color:var(--dim)}
 .awards .aw{display:block;font:600 12px var(--c);letter-spacing:.2em;text-transform:uppercase;color:#F2C84B;margin-bottom:2px}
 .champ .nbtn{align-self:center;background:linear-gradient(100deg,#F2C84B,#8DCB3F);color:#0D090D;box-shadow:none}
+/* champions photo beside the notice (stacked above it on phones) */
+.hero .notes.champwrap{width:auto;max-width:none;display:grid;grid-template-columns:minmax(0,300px) minmax(0,500px);gap:20px;align-items:center;justify-content:center}
+.champimg{display:block;width:100%;height:auto;border-radius:12px;border:1.5px solid rgba(242,200,75,.7);box-shadow:0 0 28px rgba(242,200,75,.22),0 0 40px rgba(141,203,63,.18)}
+@media(max-width:760px){.hero .notes.champwrap{grid-template-columns:minmax(0,500px)}.champimg{width:min(320px,100%);justify-self:center}}
 .champ .nbtn:hover{filter:brightness(1.08);box-shadow:0 0 18px rgba(242,200,75,.5)}
 @keyframes s2glow{25%{box-shadow:0 0 30px rgba(80,242,121,.5),0 0 40px rgba(155,92,255,.45)}}
 /* rounded corners on the square boxes and buttons (the angled .btn and .glass cards keep their cut corners) */
