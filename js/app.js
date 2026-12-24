@@ -449,7 +449,7 @@ if (window.WD_UPDATED) $('#updated').textContent = 'Results updated ' + new Date
    Order is random: each visit starts on a random photo, and the order is reshuffled after every HERO_SHUFFLE_EVERY full rounds
    (never the same photo twice in a row at the changeover). */
 const HERO_V = 2; // raise this after replacing a photo, so browsers fetch the new one
-const HERO_IMGS = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11].map(n => `assets/img/${n}.jpg?v=${HERO_V}`);
+const HERO_IMGS = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(n => `assets/img/${n}.jpg?v=${HERO_V}`);
 const HOLD_MS = 10000, FADE_MS = 6000, HERO_SHUFFLE_EVERY = 2;
 (() => {
   const bg = $('#heroBg'); if (!bg) return;
