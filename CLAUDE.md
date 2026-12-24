@@ -111,4 +111,5 @@ Goals, assists, cards and MOTM by a sub count for the club they played for that 
 ## Checks before every push
 1. `node tools/check.js` passes.
 2. For UI changes, open `index.html` in a browser and check there are no console errors.
+   After changing `css/style.css` or `js/app.js`, raise the `?v=` on their links in `index.html` (e.g. `?v=20261224` → today's date) so visitors don't get an old cached copy.
 3. Never commit tokens, `.env` files or anything from outside this folder.
